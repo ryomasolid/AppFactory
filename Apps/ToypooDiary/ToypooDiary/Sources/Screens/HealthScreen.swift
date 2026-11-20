@@ -138,6 +138,7 @@ struct CareKindScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var adding = false
+    @State private var editing: CareShot?
 
     var body: some View {
         let history = dog.shots(of: kind)
@@ -156,24 +157,45 @@ struct CareKindScreen: View {
                 }
             }
             if !history.isEmpty {
-                Section("これまで") {
+                Section {
                     ForEach(history) { shot in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(Words.long(shot.on))
-                            let detail = [shot.clinic, shot.note].filter { !$0.isEmpty }.joined(separator: "・")
-                            if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                        Button { editing = shot } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(Words.long(shot.on)).foregroundStyle(.primary)
+                                    let detail = [shot.clinic, shot.note].filter { !$0.isEmpty }.joined(separator: "・")
+                                    if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                                }
+                                Spacer()
+                                Image(systemName: "pencil").font(.caption).foregroundStyle(.tertiary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("shot-row")
+                        .contextMenu {
+                            Button { editing = shot } label: { Label("なおす", systemImage: "pencil") }
+                            Button(role: .destructive) { remove(shot) } label: { Label("けす", systemImage: "trash") }
                         }
                     }
                     .onDelete { offsets in
-                        offsets.map { history[$0] }.forEach(context.delete)
-                        try? context.save()
+                        offsets.map { history[$0] }.forEach(remove)
                     }
+                } header: {
+                    Text("これまで")
+                } footer: {
+                    Text("記録をタップすると、日付やメモをなおしたり、けしたりできます。")
                 }
             }
         }
         .navigationTitle(kind.label)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { CareSheet(dog: dog, kind: kind) }
+        .sheet(item: $editing) { shot in CareSheet(dog: dog, kind: kind, shot: shot) }
+    }
+
+    private func remove(_ shot: CareShot) {
+        context.delete(shot)
+        try? context.save()
     }
 
     private func record(on day: Date) {
@@ -186,12 +208,15 @@ struct CareKindScreen: View {
 private struct CareSheet: View {
     let dog: Dog
     let kind: CareKind
+    /// nil なら新しく記録、あればその記録をなおす。
+    var shot: CareShot?
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var on = Date()
     @State private var clinic = ""
     @State private var note = ""
+    @State private var confirmingDelete = false
 
     var body: some View {
         NavigationStack {
@@ -199,6 +224,19 @@ private struct CareSheet: View {
                 DatePicker("日付", selection: $on, in: ...Date(), displayedComponents: .date)
                 TextField("病院の名前", text: $clinic)
                 TextField(kind.isMonthly ? "お薬の名前 など" : "メモ", text: $note)
+                if shot != nil {
+                    Section {
+                        Button("この記録をけす", role: .destructive) { confirmingDelete = true }
+                            .accessibilityIdentifier("delete-shot")
+                    }
+                }
+            }
+            .confirmationDialog("この記録をけしますか？", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("けす", role: .destructive) {
+                    if let shot { context.delete(shot) }
+                    try? context.save()
+                    dismiss()
+                }
             }
             .navigationTitle(kind.label)
             .navigationBarTitleDisplayMode(.inline)
@@ -206,15 +244,31 @@ private struct CareSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("やめる") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
-                        let shot = CareShot(kind: kind, on: on, clinic: clinic.trimmingCharacters(in: .whitespaces), dog: dog)
-                        shot.note = note.trimmingCharacters(in: .whitespaces)
-                        context.insert(shot)
+                        let clinicText = clinic.trimmingCharacters(in: .whitespaces)
+                        let noteText = note.trimmingCharacters(in: .whitespaces)
+                        if let shot {
+                            shot.on = on
+                            shot.clinic = clinicText
+                            shot.note = noteText
+                        } else {
+                            let added = CareShot(kind: kind, on: on, clinic: clinicText, dog: dog)
+                            added.note = noteText
+                            context.insert(added)
+                        }
                         try? context.save()
                         dismiss()
                     }
                 }
             }
-            .onAppear { clinic = dog.shots(of: kind).first?.clinic ?? "" }
+            .onAppear {
+                if let shot {
+                    on = shot.on
+                    clinic = shot.clinic
+                    note = shot.note
+                } else {
+                    clinic = dog.shots(of: kind).first?.clinic ?? ""
+                }
+            }
         }
         .presentationDetents([.medium])
     }

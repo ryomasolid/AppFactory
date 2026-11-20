@@ -2,17 +2,23 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-/// 写真1枚の欄（カメラ・アルバム・外す）。写真はアプリの中にだけ持ち、写真ライブラリには書かない。
+/// 写真1枚の欄（カメラ・アルバム・切りぬき・外す）。写真はアプリの中にだけ持ち、写真ライブラリには書かない。
+/// 撮った・選んだ写真は、のせる前に切りぬき画面を通す。
 struct PhotoSlot<Face: View>: View {
     @Binding var data: Data?
     private let face: (Data?) -> Face
+    private let round: Bool
 
     @State private var picking = false
     @State private var shooting = false
     @State private var item: PhotosPickerItem?
+    @State private var shot: UIImage?
+    @State private var cropping: CropJob?
 
-    init(data: Binding<Data?>, @ViewBuilder face: @escaping (Data?) -> Face) {
+    /// - Parameter round: 丸く見せる写真なら true（切りぬきを正方形にして丸の目安を出す）。
+    init(data: Binding<Data?>, round: Bool = false, @ViewBuilder face: @escaping (Data?) -> Face) {
         _data = data
+        self.round = round
         self.face = face
     }
 
@@ -22,6 +28,9 @@ struct PhotoSlot<Face: View>: View {
                 Button("カメラで撮る", systemImage: "camera") { shooting = true }
             }
             Button(data == nil ? "アルバムから選ぶ" : "アルバムから選びなおす", systemImage: "photo.on.rectangle") { picking = true }
+            if let data, let image = UIImage(data: data) {
+                Button("写真を切りぬく", systemImage: "crop") { cropping = CropJob(image: image) }
+            }
             if data != nil {
                 Button("写真を外す", systemImage: "trash", role: .destructive) { data = nil }
             }
@@ -34,15 +43,32 @@ struct PhotoSlot<Face: View>: View {
             guard let picked else { return }
             Task {
                 if let raw = try? await picked.loadTransferable(type: Data.self), let image = UIImage(data: raw) {
-                    data = Squeeze.jpeg(image)
+                    cropping = CropJob(image: image)
                 }
                 item = nil
             }
         }
-        .fullScreenCover(isPresented: $shooting) {
-            CameraSheet { data = Squeeze.jpeg($0) }.ignoresSafeArea()
+        .fullScreenCover(isPresented: $shooting, onDismiss: {
+            // カメラが閉じきってから切りぬき画面を出す（重ねて出すと表示されないため）。
+            if let shot { cropping = CropJob(image: shot) }
+            shot = nil
+        }) {
+            CameraSheet { shot = $0 }.ignoresSafeArea()
+        }
+        .fullScreenCover(item: $cropping) { job in
+            PhotoCropper(image: job.image, shape: round ? .square : .original, round: round) { cut in
+                data = Squeeze.jpeg(cut)
+                cropping = nil
+            } onCancel: {
+                cropping = nil
+            }
         }
     }
+}
+
+private struct CropJob: Identifiable {
+    let id = UUID()
+    let image: UIImage
 }
 
 extension PhotoSlot where Face == WidePhoto {

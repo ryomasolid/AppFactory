@@ -28,7 +28,7 @@ struct DogEditor: View {
                 Section {
                     HStack {
                         Spacer()
-                        PhotoSlot(data: $portrait) { data in
+                        PhotoSlot(data: $portrait, round: true) { data in
                             ZStack(alignment: .bottomTrailing) {
                                 ZStack {
                                     Circle().fill(Tone.apricot.opacity(0.18))
