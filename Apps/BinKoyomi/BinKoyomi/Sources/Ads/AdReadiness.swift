@@ -53,8 +53,8 @@ final class AdReadiness {
     }
 
     private static let sampleUnit = "ca-app-pub-3940256099942544/2435281174"
-    // TODO: AdMob に「BinKoyomi Banner」を作ったら本番のユニットへ。
-    private static let realUnit = "ca-app-pub-3940256099942544/2435281174"
+    /// AdMob「BinKoyomi Banner」（2026-11-20 作成）。
+    private static let realUnit = "ca-app-pub-6105029932689433/6905661913"
 
     static func frontController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

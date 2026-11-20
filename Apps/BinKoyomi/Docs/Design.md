@@ -1,7 +1,7 @@
 # ビンこよみ（BinKoyomi）— 設計メモ
 
 クワガタ・カブトムシの幼虫を1頭ずつ管理するブリード記録アプリ。2026-11-20 に新規作成（ニッチ飼育アプリの8本目・うさもぐの次）。
-Bundle ID `tech.sesame.binkoyomi`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー（未登録・いまは Google の見本 ID）。
+Bundle ID `tech.sesame.binkoyomi`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー。
 
 ## 0. 4.3 対策（ほかのペットアプリと違う骨格）
 
@@ -27,9 +27,17 @@ Bundle ID `tech.sesame.binkoyomi`・iOS 17+・iPhone 縦のみ・SwiftData・AdM
 - `-sample`（メモリ上の見本：オオクワ能勢YG 3齢5頭＋蛹1・ヒラタ成虫・ヘラクレス3齢2・国産カブト2齢・広告なし）、`-tab N`、`-open CODE`（個体タブでその個体を開く）
 - `-noAds`（広告・同意・ATT なし。単体テストと録画 scheme `BinKoyomiWalkthrough`（Release））
 
-## 3. 残り
+## 3. AdMob
 
-- AdMob 登録 → `Project.swift` の GADApplicationIdentifier と `AdReadiness.realUnit`。
-- ryomasolid.github.io に privacy-binkoyomi.html / support-binkoyomi.html。
-- App ID を Developer サイトで登録（Xcode のアーカイブでは登録されなかった）→ ASC 登録（中国本土を外す）・スクショ・掲載文・審査メモと録画。
+- 2026-11-20 登録（ストア未掲載で作成）。アプリ ID `ca-app-pub-6105029932689433~7032820276`・バナー「BinKoyomi Banner」`ca-app-pub-6105029932689433/6905661913`。
+- Debug と TestFlight（sandbox）は Google のテスト用ユニット。
+- **公開後に AdMob の「アプリの設定」で App Store に紐づける** → app-ads.txt の Verify app。
+
+## 4. ストア・Web
+
+- プライバシー: https://ryomasolid.github.io/privacy-binkoyomi.html ／ サポート: support-binkoyomi.html（ryomasolid.github.io ea72977・2026-11-20 公開）
+- ASC: Apple ID **6837268306**・SKU binkoyomi・App ID tech.sesame.binkoyomi（Developer サイトで手で登録）。掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/BinKoyomi-review-1.0.mp4` を添付ずみ。配信は中国本土以外の174地域・無料・4+（広告あり・うさもぐの年齢制限を複製）・プライバシーはうさもぐと同じ16行。
+- **2026-11-20 20:56 JST に 1.0 (1) を審査提出**（承認後に自動公開）。
+- 説明文に「♂」は使えない（INVALID_CHARACTERS）→「オス」に。アプリの中の ♂/♀ 表示はそのまま。
+- スクショ: iPhone 17 Pro で `-sample` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「アプリプレビューとスクリーンショット」タブの input に入れる。
 - アイコンの元は `Store/icon/icon.html`。

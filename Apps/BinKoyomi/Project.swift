@@ -38,8 +38,8 @@ let project = Project(
                     "CFBundleVersion": .string(buildNumber),
                     "ITSAppUsesNonExemptEncryption": false,
                     "UISupportedInterfaceOrientations": .array([.string("UIInterfaceOrientationPortrait")]),
-                    // TODO: AdMob に登録したら本番のアプリ ID に（いまは Google の見本）。
-                    "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
+                    // AdMob「ビンこよみ」（2026-11-20 登録・ストア未掲載で作成）。
+                    "GADApplicationIdentifier": "ca-app-pub-6105029932689433~7032820276",
                     "NSUserTrackingUsageDescription": "興味に合いそうな広告を出すために使います。許可しなくても、ビンこよみの機能はすべて使えます。",
                     "SKAdNetworkItems": .array(skanIDs.map { .dictionary(["SKAdNetworkIdentifier": .string("\($0).skadnetwork")]) }),
                 ]
