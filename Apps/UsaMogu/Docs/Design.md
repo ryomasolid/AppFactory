@@ -1,7 +1,7 @@
 # うさもぐ（UsaMogu）— 設計メモ
 
 うさぎの「おなか」を毎日見守る飼育アプリ。2026-11-20 に新規作成（ニッチ飼育アプリの7本目・カメ帳の次）。
-Bundle ID `tech.sesame.usamogu`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー（ID は未登録・いまは Google の見本 ID）。
+Bundle ID `tech.sesame.usamogu`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー。
 
 ## 0. 4.3 対策（ほかのペットアプリと違う骨格）
 
@@ -30,9 +30,16 @@ Bundle ID `tech.sesame.usamogu`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob
 - `-sample`（メモリ上の見本：もち（ホーランドロップ・3歳4か月）/きなこ（ネザー・4か月）・広告なし）、`-tab N`、`-samplePhotos <絶対パス>`（face.jpg）、`-sampleMolt`（もちが換毛中・うんちが小さい）、`-pickSecond`（きなこを開く）
 - `-noAds`（広告・同意・ATT なし。単体テストと録画 scheme `UsaMoguWalkthrough`（Release））
 
-## 3. 残り
+## 3. AdMob
 
-- AdMob 登録 → `Project.swift` の GADApplicationIdentifier と `AdConsent.productionBanner` を本番に。
-- ryomasolid.github.io に privacy-usamogu.html / support-usamogu.html。
-- ASC 登録（中国本土を外す）・スクショ・掲載文・審査メモと録画。
+- 2026-11-20 登録（ストア未掲載で作成）。アプリ ID `ca-app-pub-6105029932689433~6203662177`・バナー「UsaMogu Banner」`ca-app-pub-6105029932689433/4405375674`。
+- Debug と TestFlight（sandbox）は Google のテスト用ユニット。
+- **公開後に AdMob の「アプリの設定」で App Store に紐づける** → app-ads.txt の Verify app。
+
+## 4. ストア・Web
+
+- プライバシー: https://ryomasolid.github.io/privacy-usamogu.html ／ サポート: support-usamogu.html（ryomasolid.github.io 2946b5b・2026-11-20 公開）
+- ASC: Apple ID **6837241505**・SKU usamogu・App ID tech.sesame.usamogu（2026-11-20 登録）。掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/UsaMogu-review-1.0.mp4` を添付ずみ。配信は中国本土以外の174地域・無料・4+（広告あり・カメ帳の年齢制限を複製）・プライバシーはカメ帳と同じ16行。
+- **2026-11-20 19:40 JST に 1.0 (1) を審査提出**（承認後に自動公開）。
+- スクショ: iPhone 17 Pro で `-sample` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。ASC の新しい「ヘッダと検索結果」タブの file input に入れるとサイズエラーになる → 「アプリプレビューとスクリーンショット」タブの input に入れる。
 - アイコンの元は `Store/icon/icon.html`（Chrome headless で 1024 → JPEG 経由で透過なし PNG）。

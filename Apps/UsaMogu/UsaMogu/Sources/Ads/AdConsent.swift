@@ -57,8 +57,8 @@ final class AdConsent {
     }
 
     private static let googleTestBanner = "ca-app-pub-3940256099942544/2435281174"
-    // TODO: AdMob に「UsaMogu Banner」を作ったら本番のユニット ID に替える。
-    private static let productionBanner = "ca-app-pub-3940256099942544/2435281174"
+    /// AdMob「UsaMogu Banner」（2026-11-20 作成）。
+    private static let productionBanner = "ca-app-pub-6105029932689433/4405375674"
 
     static func presenter() -> UIViewController? {
         let window = UIApplication.shared.connectedScenes
