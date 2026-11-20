@@ -55,8 +55,8 @@ final class AdSwitch {
     }
 
     private static let demoBanner = "ca-app-pub-3940256099942544/2435281174"
-    // TODO: AdMob で「NekoChikko Banner」を作ったら本番に。
-    private static let liveBanner = "ca-app-pub-3940256099942544/2435281174"
+    /// AdMob「NekoChikko Banner」（2026-11-20 作成）。
+    private static let liveBanner = "ca-app-pub-6105029932689433/4658325412"
 
     static func topVC() -> UIViewController? {
         let key = UIApplication.shared.connectedScenes

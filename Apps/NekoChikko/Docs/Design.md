@@ -1,7 +1,7 @@
 # ねこちっこ（NekoChikko）— 設計メモ
 
 猫のおしっこを「その子のふだん」とくらべて見守るアプリ。2026-11-20 に新規作成（ニッチ飼育アプリの9本目・ビンこよみの次）。
-Bundle ID `tech.sesame.nekochikko`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー（未登録・いまは Google の見本 ID）。
+Bundle ID `tech.sesame.nekochikko`・iOS 17+・iPhone 縦のみ・SwiftData・AdMob バナー。
 
 ## 0. 4.3 対策（ほかのペットアプリと違う骨格）
 
@@ -27,9 +27,17 @@ Bundle ID `tech.sesame.nekochikko`・iOS 17+・iPhone 縦のみ・SwiftData・Ad
 - `-sample`（メモリ上の見本：むぎ（オス10歳・ドライ）/そら（メス3歳・混合）・14日の記録・広告なし）、`-tab N`、`-sampleAlert`（むぎがきょう小を8回・1回は力み）、`-second`（そらを選ぶ）
 - `-noAds`（広告・同意・ATT なし。単体テストと録画 scheme `NekoChikkoWalkthrough`（Release））
 
-## 3. 残り
+## 3. AdMob
 
-- AdMob 登録 → `Project.swift` の GADApplicationIdentifier と `AdSwitch.liveBanner`。
-- ryomasolid.github.io に privacy-nekochikko.html / support-nekochikko.html。
-- App ID を Developer サイトで登録 → ASC 登録（中国本土を外す）・スクショ・掲載文（「♂」「★」は使えない）・審査メモと録画。
+- 2026-11-20 登録（ストア未掲載で作成）。アプリ ID `ca-app-pub-6105029932689433~6390209484`・バナー「NekoChikko Banner」`ca-app-pub-6105029932689433/4658325412`。
+- Debug と TestFlight（sandbox）は Google のテスト用ユニット。
+- **公開後に AdMob の「アプリの設定」で App Store に紐づける** → app-ads.txt の Verify app。
+
+## 4. ストア・Web
+
+- プライバシー: https://ryomasolid.github.io/privacy-nekochikko.html ／ サポート: support-nekochikko.html（ryomasolid.github.io 15f836d・2026-11-20 公開）
+- ASC: Apple ID **6837286861**・SKU nekochikko・App ID tech.sesame.nekochikko（Developer サイトで手で登録）。掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/NekoChikko-review-1.0.mp4` を添付ずみ。配信は中国本土以外の174地域・無料・4+（広告あり・うさもぐの年齢制限を複製）・プライバシーはうさもぐと同じ16行。
+- **2026-11-20 21:48 JST に 1.0 (1) を審査提出**（承認後に自動公開）。
+- プロモーション文の「――」は使えない文字のおそれがあるので句点にした。
+- スクショ: iPhone 17 Pro で `-sample` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「アプリプレビューとスクリーンショット」タブの input に入れる。
 - アイコンの元は `Store/icon/icon.html`。
