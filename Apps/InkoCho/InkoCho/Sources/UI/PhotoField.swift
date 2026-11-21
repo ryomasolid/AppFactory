@@ -11,6 +11,8 @@ struct PhotoField: View {
     @State private var libraryOpen = false
     @State private var cameraOpen = false
     @State private var chosen: PhotosPickerItem?
+    @State private var snapped: UIImage?
+    @State private var ticket: CropTicket?
 
     var body: some View {
         Button { askingSource = true } label: { preview }
@@ -21,6 +23,9 @@ struct PhotoField: View {
                     Button("カメラで撮る") { cameraOpen = true }
                 }
                 Button("アルバムから選ぶ") { libraryOpen = true }
+                if let data, let img = UIImage(data: data) {
+                    Button("写真を切りぬく") { ticket = CropTicket(image: img) }
+                }
                 if data != nil { Button("写真を外す", role: .destructive) { data = nil } }
             }
             .photosPicker(isPresented: $libraryOpen, selection: $chosen, matching: .images)
@@ -28,13 +33,25 @@ struct PhotoField: View {
                 guard let item else { return }
                 Task {
                     if let raw = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: raw) {
-                        data = Shrink.jpeg(img)
+                        ticket = CropTicket(image: img)
                     }
                     chosen = nil
                 }
             }
-            .fullScreenCover(isPresented: $cameraOpen) {
-                Camera { data = Shrink.jpeg($0) }.ignoresSafeArea()
+            .fullScreenCover(isPresented: $cameraOpen, onDismiss: {
+                // カメラが閉じてから切りぬき画面へ。
+                if let snapped { ticket = CropTicket(image: snapped) }
+                snapped = nil
+            }) {
+                Camera { snapped = $0 }.ignoresSafeArea()
+            }
+            .fullScreenCover(item: $ticket) { t in
+                CropScreen(t.image, shape: round ? .square : .original, circle: round) { cut in
+                    data = Shrink.jpeg(cut)
+                    ticket = nil
+                } back: {
+                    ticket = nil
+                }
             }
     }
 

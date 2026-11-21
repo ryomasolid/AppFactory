@@ -46,7 +46,7 @@ struct BunnyForm: View {
                     Text("誕生日がわからないときは、うちに来た日から年齢の目安を出します。")
                 }
                 Section {
-                    PhotoField(prompt: "顔の写真をえらぶ", data: $photo)
+                    PhotoField(prompt: "顔の写真をえらぶ", data: $photo, round: true)
                 }
                 Section {
                     Toggle("ペレットの量を自分で決める", isOn: $ownPellet)

@@ -5,6 +5,7 @@ import SwiftUI
 struct PhotoRow: View {
     @Binding var data: Data?
     @State private var pick: PhotosPickerItem?
+    @State private var editing: FrameEdit?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -17,17 +18,30 @@ struct PhotoRow: View {
                 Label(data == nil ? "写真を入れる" : "写真を替える", systemImage: "camera")
             }
             Spacer()
-            if data != nil {
-                Button("外す", role: .destructive) { data = nil }.buttonStyle(.borderless)
+            if let data {
+                Button {
+                    if let ui = UIImage(data: data) { editing = FrameEdit(image: ui) }
+                } label: { Image(systemName: "crop") }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("写真を切りぬく")
+                Button("外す", role: .destructive) { self.data = nil }.buttonStyle(.borderless)
             }
         }
         .onChange(of: pick) { _, item in
             guard let item else { return }
             Task {
                 if let raw = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: raw) {
-                    data = Self.jpeg(img)
+                    editing = FrameEdit(image: img)
                 }
                 pick = nil
+            }
+        }
+        .fullScreenCover(item: $editing) { edit in
+            PhotoFrameEditor(edit.image) { cut in
+                data = Self.jpeg(cut)
+                editing = nil
+            } back: {
+                editing = nil
             }
         }
     }

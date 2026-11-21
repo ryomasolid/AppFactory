@@ -226,6 +226,7 @@ struct ProfileEditorView: View {
     @State private var photoPath: String?
     @State private var newPhoto: UIImage?
     @State private var pickedItem: PhotosPickerItem?
+    @State private var cropRequest: CropRequest?
     @State private var loaded = false
 
     var body: some View {
@@ -293,9 +294,17 @@ struct ProfileEditorView: View {
                 Task {
                     guard let item else { return }
                     if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                        newPhoto = image
+                        cropRequest = CropRequest(image: image)
                     }
                     pickedItem = nil
+                }
+            }
+            .fullScreenCover(item: $cropRequest) { request in
+                PhotoCropView(request.image, shape: .square, circle: true) { cut in
+                    newPhoto = cut
+                    cropRequest = nil
+                } back: {
+                    cropRequest = nil
                 }
             }
         }

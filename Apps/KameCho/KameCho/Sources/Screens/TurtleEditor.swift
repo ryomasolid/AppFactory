@@ -27,7 +27,7 @@ struct TurtleEditor: View {
                 Section {
                     TextField("名前", text: $name)
                         .accessibilityIdentifier("turtle-name")
-                    PhotoPick(title: "写真をえらぶ", data: $photo)
+                    PhotoPick(title: "写真をえらぶ", data: $photo, round: true)
                 }
 
                 Section("種類") {

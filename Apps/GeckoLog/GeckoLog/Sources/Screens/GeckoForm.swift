@@ -22,6 +22,7 @@ struct GeckoForm: View {
     @State private var intervalOverride = 0
     @State private var portrait: Data?
     @State private var photoItem: PhotosPickerItem?
+    @State private var trimming: TrimTask?
     @State private var confirmingRemoval = false
     @State private var loaded = false
 
@@ -94,6 +95,14 @@ struct GeckoForm: View {
             .onChange(of: photoItem) { _, item in
                 Task { await loadPhoto(item) }
             }
+            .fullScreenCover(item: $trimming) { task in
+                PhotoTrimmer(task.image, shape: .square, circle: true) { done in
+                    portrait = Self.shrink(done)
+                    trimming = nil
+                } back: {
+                    trimming = nil
+                }
+            }
             .onAppear(perform: load)
         }
     }
@@ -118,7 +127,8 @@ struct GeckoForm: View {
 
     private func loadPhoto(_ item: PhotosPickerItem?) async {
         guard let item, let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return }
-        portrait = Self.shrink(image)
+        trimming = TrimTask(image: image)
+        photoItem = nil
     }
 
     /// 丸いアイコンにしか使わないので 600px・JPEG に縮めて持つ。

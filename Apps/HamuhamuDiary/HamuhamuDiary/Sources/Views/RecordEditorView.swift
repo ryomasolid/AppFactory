@@ -26,6 +26,8 @@ struct RecordEditorView: View {
     @State private var newPhoto: UIImage?
     @State private var pickedItem: PhotosPickerItem?
     @State private var showCamera = false
+    @State private var cameraShot: UIImage?
+    @State private var cropRequest: CropRequest?
     @State private var confirmDelete = false
     @State private var loaded = false
     @FocusState private var focused: Field?
@@ -86,9 +88,21 @@ struct RecordEditorView: View {
         }
         .onAppear(perform: load)
         .onChange(of: pickedItem) { _, item in Task { await loadPicked(item) } }
-        .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { newPhoto = $0 }
+        .fullScreenCover(isPresented: $showCamera, onDismiss: {
+            // カメラが閉じてから切りぬき画面を出す。
+            if let cameraShot { cropRequest = CropRequest(image: cameraShot) }
+            cameraShot = nil
+        }) {
+            CameraPicker { cameraShot = $0 }
                 .ignoresSafeArea()
+        }
+        .fullScreenCover(item: $cropRequest) { request in
+            PhotoCropView(request.image) { cut in
+                newPhoto = cut
+                cropRequest = nil
+            } back: {
+                cropRequest = nil
+            }
         }
     }
 
@@ -167,6 +181,17 @@ struct RecordEditorView: View {
                     .frame(height: 200)
                     .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(alignment: .topLeading) {
+                        Button { cropRequest = CropRequest(image: image) } label: {
+                            Image(systemName: "crop")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(8)
+                                .background(.black.opacity(0.5), in: Circle())
+                        }
+                        .padding(8)
+                        .accessibilityLabel("写真を切りぬく")
+                    }
                     .overlay(alignment: .topTrailing) {
                         Button {
                             newPhoto = nil
@@ -248,7 +273,7 @@ struct RecordEditorView: View {
     private func loadPicked(_ item: PhotosPickerItem?) async {
         guard let item else { return }
         if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-            newPhoto = image
+            cropRequest = CropRequest(image: image)
         }
         pickedItem = nil
     }

@@ -11,6 +11,8 @@ struct PhotoField: View {
 
     @State private var pickedItem: PhotosPickerItem?
     @State private var showCamera = false
+    @State private var shot: UIImage?
+    @State private var cropping: CropOrder?
 
     var body: some View {
         Section("写真") {
@@ -22,6 +24,10 @@ struct PhotoField: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                     .accessibilityIdentifier("log-photo")
+                Button { cropping = CropOrder(image: image) } label: {
+                    Label("写真を切りぬく", systemImage: "crop")
+                }
+                .accessibilityIdentifier("recrop-photo")
                 Button("写真を外す", role: .destructive) { self.photo = nil }
             }
             if CameraPicker.isAvailable {
@@ -37,15 +43,27 @@ struct PhotoField: View {
         .onChange(of: pickedItem) { _, item in
             Task { await load(item) }
         }
-        .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { photo = PhotoField.shrink($0) }
+        .fullScreenCover(isPresented: $showCamera, onDismiss: {
+            // カメラが閉じきってから切りぬき画面を出す。
+            if let shot { cropping = CropOrder(image: shot) }
+            shot = nil
+        }) {
+            CameraPicker { shot = $0 }
                 .ignoresSafeArea()
+        }
+        .fullScreenCover(item: $cropping) { job in
+            PhotoCrop(job.image) { done in
+                photo = PhotoField.shrink(done)
+                cropping = nil
+            } back: {
+                cropping = nil
+            }
         }
     }
 
     private func load(_ item: PhotosPickerItem?) async {
         guard let item, let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return }
-        photo = Self.shrink(image)
+        cropping = CropOrder(image: image)
         pickedItem = nil
     }
 

@@ -5,6 +5,7 @@ import SwiftUI
 struct PhotoChooser: View {
     @Binding var jpeg: Data?
     @State private var picked: PhotosPickerItem?
+    @State private var cropJob: FaceCropJob?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -15,8 +16,13 @@ struct PhotoChooser: View {
                 Text(jpeg == nil ? "顔写真をえらぶ" : "写真を変える")
             }
             Spacer()
-            if jpeg != nil {
-                Button(role: .destructive) { jpeg = nil } label: { Image(systemName: "xmark.circle") }
+            if let jpeg {
+                Button {
+                    if let ui = UIImage(data: jpeg) { cropJob = FaceCropJob(image: ui) }
+                } label: { Image(systemName: "crop") }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("顔写真を切りぬく")
+                Button(role: .destructive) { self.jpeg = nil } label: { Image(systemName: "xmark.circle") }
                     .buttonStyle(.borderless)
             }
         }
@@ -24,9 +30,17 @@ struct PhotoChooser: View {
             guard let item else { return }
             Task {
                 if let raw = try? await item.loadTransferable(type: Data.self), let ui = UIImage(data: raw) {
-                    jpeg = Self.shrink(ui)
+                    cropJob = FaceCropJob(image: ui)
                 }
                 picked = nil
+            }
+        }
+        .fullScreenCover(item: $cropJob) { job in
+            FaceCropper(job.image, circle: true) { face in
+                jpeg = Self.shrink(face)
+                cropJob = nil
+            } back: {
+                cropJob = nil
             }
         }
     }
