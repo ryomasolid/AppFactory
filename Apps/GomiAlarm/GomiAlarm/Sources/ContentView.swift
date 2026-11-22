@@ -38,7 +38,7 @@ struct ContentView: View {
             }
 
             // バナーは全タブ共通で最下部に1つだけ置く。画面ごとに置くと重複や二重表示を招く。
-            if !store.isPro, !Launch.hideAds {
+            if !store.isPro, !Launch.hideAds, ConsentManager.shared.adsReady {
                 BannerAdView()
             }
         }
@@ -60,8 +60,10 @@ struct ContentView: View {
             if Launch.isDemo { hasSeenOnboarding = true }
             showOnboarding = !hasSeenOnboarding || Launch.forceOnboarding
             // 広告の同意（UMP）→ ATT → AdMob 初期化を実行。
+            // はじめての起動ではオンボーディング（通知の許可）が前に出るので、閉じてから聞く。
+            // 重なると ATT のダイアログが出ないまま終わる（1.1.1 が iPad の審査で 2.1 却下）。
             // 広告非表示（スクショ撮影）時は同意フローも走らせない。
-            ConsentManager.shared.start()
+            if !showOnboarding { ConsentManager.shared.start() }
         }
         .sheet(item: $launchSheet) { sheet in
             // シートの中身には環境が自動で伝わらないので、StoreManager を明示的に渡す。
@@ -87,7 +89,9 @@ struct ContentView: View {
             }
             .environment(store)
         }
-        .fullScreenCover(isPresented: $showOnboarding) {
+        .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
+            ConsentManager.shared.start()
+        }) {
             OnboardingView {
                 hasSeenOnboarding = true
                 showOnboarding = false

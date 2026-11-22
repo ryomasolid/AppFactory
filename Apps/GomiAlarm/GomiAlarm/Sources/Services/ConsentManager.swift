@@ -1,14 +1,19 @@
 import AppTrackingTransparency
 import GoogleMobileAds
+import Observation
 import UIKit
 import UserMessagingPlatform
 
 /// 広告の同意フローを管理する。
 /// UMP（GDPR等の同意）→ ATT（トラッキング許可）→ AdMob 初期化、の順で1回だけ実行する。
 @MainActor
+@Observable
 final class ConsentManager {
     static let shared = ConsentManager()
     private var started = false
+    /// ATT の返事と AdMob の初期化が終わったら true。バナーはこれを待ってから読み込む
+    /// （トラッキングの許可より前に広告リクエストを出さない）。
+    private(set) var adsReady = false
 
     func start() {
         guard !started else { return }
@@ -36,14 +41,18 @@ final class ConsentManager {
 
     private func requestATTThenStartAds() {
         Task { @MainActor in
-            _ = await ATTrackingManager.requestTrackingAuthorization()
-            Self.startAds()
+            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                // アプリが active になる前や、ほかの画面が閉じきる前に呼ぶと
+                // ダイアログが出ずに .notDetermined のまま返る。active を待ってから少しあける。
+                for _ in 0..<20 where UIApplication.shared.applicationState != .active {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                try? await Task.sleep(for: .seconds(1))
+                _ = await ATTrackingManager.requestTrackingAuthorization()
+            }
+            _ = await GADMobileAds.sharedInstance().start()
+            adsReady = true
         }
-    }
-
-    @MainActor
-    private static func startAds() {
-        GADMobileAds.sharedInstance().start(completionHandler: nil)
     }
 
     private static func topViewController() -> UIViewController? {

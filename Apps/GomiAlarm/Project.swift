@@ -50,7 +50,7 @@ let project = Project(
                     "CFBundleDisplayName": "ゴミの日アラーム",
                     "CFBundleDevelopmentRegion": "ja",
                     "CFBundleShortVersionString": "1.1.1",
-                    "CFBundleVersion": "3",
+                    "CFBundleVersion": "4",
                     "ITSAppUsesNonExemptEncryption": false,
                     // AdMob アプリID（本番・GomiAlarm）。
                     "GADApplicationIdentifier": "ca-app-pub-6105029932689433~3160546570",
