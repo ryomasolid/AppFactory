@@ -9,12 +9,17 @@ import UserMessagingPlatform
 /// トラッキングはしないので ATT の許可も求めない。
 @MainActor
 final class RewardAds: NSObject {
-    #if DEBUG
-    // Google の テスト用 ユニット。開発中に 本番の広告を 押してしまわないように。
-    private static let unitID = "ca-app-pub-3940256099942544/1712485313"
-    #else
-    private static let unitID = "ca-app-pub-6105029932689433/9372007766"
-    #endif
+    // 開発中・TestFlight・審査（サンドボックス）は Google の テスト用 ユニット。
+    // 本番の広告を 自分や 審査の人が 押すと 無効なトラフィックに なるので。
+    private static let unitID: String = {
+        #if DEBUG
+        return "ca-app-pub-3940256099942544/1712485313"
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            ? "ca-app-pub-3940256099942544/1712485313"
+            : "ca-app-pub-6105029932689433/9372007766"
+        #endif
+    }()
 
     /// 読み込みが済んだか 変わったときに 知らせる（GameState の 選択肢を 出し分ける）。
     var onReadyChange: (Bool) -> Void = { _ in }

@@ -7,12 +7,17 @@ import UIKit
 /// 広告が届く前や 届かないときも 高さは 変えない（遊んでいる途中で 地図や 敵の絵が ずれないように）。
 /// 空いているあいだは ただの黒い帯になる。
 struct TopBannerAd: View {
-    #if DEBUG
-    // Google の テスト用 ユニット。開発中に 本番の広告を 押してしまわないように。
-    private static let unitID = "ca-app-pub-3940256099942544/2435281174"
-    #else
-    private static let unitID = "ca-app-pub-6105029932689433/8549325778"
-    #endif
+    // 開発中・TestFlight・審査（サンドボックス）は Google の テスト用 ユニット。
+    // 本番の広告を 自分や 審査の人が 押すと 無効なトラフィックに なるので。
+    private static let unitID: String = {
+        #if DEBUG
+        return "ca-app-pub-3940256099942544/2435281174"
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            ? "ca-app-pub-3940256099942544/2435281174"
+            : "ca-app-pub-6105029932689433/8549325778"
+        #endif
+    }()
 
     @State private var width: CGFloat = 0
 

@@ -17,13 +17,16 @@ extension View {
 }
 
 /// AdMob アダプティブ・アンカー・バナー（画面幅に最適化）。
-/// 開発中（DEBUG）は Google のテストユニット、リリースは本番ユニットを使う。
+/// 開発中（DEBUG）・TestFlight・審査は Google のテストユニット、App Store 版は本番ユニットを使う。
 struct BannerAdView: View {
     private static var unitID: String {
         #if DEBUG
         return "ca-app-pub-3940256099942544/2934735716"
         #else
-        return "ca-app-pub-6105029932689433/1286181956"
+        // TestFlight と審査（サンドボックス）もテストユニット。本番の広告を自分や審査員が押すと無効なトラフィックになる。
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            ? "ca-app-pub-3940256099942544/2934735716"
+            : "ca-app-pub-6105029932689433/1286181956"
         #endif
     }
 
