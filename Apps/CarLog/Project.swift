@@ -49,8 +49,8 @@ let project = Project(
                     ],
                     "CFBundleDisplayName": "カーログ",
                     "CFBundleDevelopmentRegion": "ja",
-                    "CFBundleShortVersionString": "1.0.3",
-                    "CFBundleVersion": "4",
+                    "CFBundleShortVersionString": "1.0.4",
+                    "CFBundleVersion": "5",
                     "ITSAppUsesNonExemptEncryption": false,
                     // AdMob の本番アプリID（カーログ）。
                     "GADApplicationIdentifier": "ca-app-pub-6105029932689433~4880977884",
