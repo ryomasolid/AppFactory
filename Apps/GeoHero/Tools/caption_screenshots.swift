@@ -73,12 +73,36 @@ let shots: [Shot] = [
          popout: Popout(crop: NSRect(x: 19, y: 752, width: 1210, height: 418),
                         center: NSPoint(x: 621, y: 2080), cardWidth: 1100, tilt: -3),
          deviceShift: 0),
-    Shot(file: "65_1_title", name: "title", tag: "ドット絵 RPG", title: "北海道を", accent: "冒険しよう",
+    Shot(file: "65_1_title", name: "title", tag: "ドット絵 RPG", title: "北海道・東北を", accent: "冒険しよう",
          top: rgb(0x1B1F4B), bottom: rgb(0x4A2C7A),
          popout: Popout(crop: NSRect(x: 250, y: 1030, width: 790, height: 400),
                         center: NSPoint(x: 700, y: 1860), cardWidth: 820, tilt: -5),
          deviceShift: -90),
+    // ── 東北（2.0）──
+    Shot(file: "65_7_tquiz", name: "tquiz", tag: "地理クイズ RPG", title: "北海道・東北を", accent: "クイズで 覚える",
+         top: rgb(0x2A7DE1), bottom: rgb(0x0E3A7A),
+         popout: Popout(crop: NSRect(x: 19, y: 1615, width: 1205, height: 950),
+                        center: NSPoint(x: 621, y: 2150), cardWidth: 1060, tilt: -3),
+         deviceShift: 0),
+    Shot(file: "65_8_shinkansen", name: "shinkansen", tag: "2.0 東北編", title: "新幹線で", accent: "東北6県へ",
+         top: rgb(0x1FA3A3), bottom: rgb(0x0B4F5C),
+         popout: Popout(crop: NSRect(x: 19, y: 768, width: 1056, height: 768),
+                        center: NSPoint(x: 660, y: 1520), cardWidth: 780, tilt: 4),
+         deviceShift: 0),
+    Shot(file: "65_9_tboss", name: "tboss", tag: "ボスは 19体", title: "ご当地の ぬしと", accent: "白熱バトル",
+         top: rgb(0xD0343F), bottom: rgb(0x3E0A18),
+         popout: Popout(crop: NSRect(x: 320, y: 380, width: 580, height: 580),
+                        center: NSPoint(x: 900, y: 1330), cardWidth: 520, tilt: 6),
+         deviceShift: -90),
+    Shot(file: "65_10_tshop", name: "tshop", tag: "名産アイテム", title: "名産の 道具で", accent: "強くなる",
+         top: rgb(0x8A55D6), bottom: rgb(0x341A66),
+         popout: Popout(crop: NSRect(x: 19, y: 725, width: 1205, height: 660),
+                        center: NSPoint(x: 621, y: 2050), cardWidth: 1100, tilt: -3),
+         deviceShift: 0),
 ]
+
+/// ふつうの 並び（2.0〜）。1枚目は 東北の クイズ、2枚目で 新幹線と わかるように する。
+let mainOrder = ["tquiz", "shinkansen", "field", "tboss", "tshop", "title"]
 
 /// 先生・保護者 向けは「授業・自由研究に」から 始める（ふつうの 並びとは ちがう）。
 let eduOrder = ["title", "quiz", "field", "town", "boss", "shop"]
@@ -229,7 +253,7 @@ func drawPopout(_ popout: Popout, from bitmap: NSBitmapImageRep) {
     NSGraphicsContext.restoreGraphicsState()
 }
 
-let ordered = isEdu ? eduOrder.compactMap { name in shots.first { $0.name == name } } : shots
+let ordered = (isEdu ? eduOrder : mainOrder).compactMap { name in shots.first { $0.name == name } }
 for (index, base) in ordered.enumerated() {
     var shot = base
     if isEdu, let text = eduTexts[base.name] {

@@ -360,6 +360,10 @@ rpg,pixel,retro,turn-based,jrpg,offline,no ads,hokkaido,japan,geography,quiz,adv
 | `65_5_boss.jpg` | ボス「天狗」 |
 | `65_6_shop.jpg` | 小樽の道具屋（名産の品ぞろえ） |
 
+2.0（2026-11-27）で 東北の4枚（`65_7_tquiz`・`65_8_shinkansen`・`65_9_tboss`・`65_10_tshop`）を 足した。
+`swift Tools/caption_screenshots.swift` の ふつうの 並びは 東北クイズ → 新幹線（青森県）→ 北海道の フィールド → なまはげ大王 → 弘前の 道具屋 → タイトル（`screenshots_captioned/`）。
+先生向け（`edu`）は 北海道の 6枚の まま。
+
 **6.9インチ（1320×2868）は出さない。** 以前 別アプリで弾かれている。
 6.5インチだけ入れておけば、他のサイズは App Store 側が縮小して使う。
 
