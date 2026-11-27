@@ -8,10 +8,11 @@ enum StorageKey {
 
 enum AppLinks {
     static let appStoreID = "6777478295"
-    static let appStoreURL = URL(string: "https://apps.apple.com/jp/app/id\(appStoreID)")!
+    /// シェアの文に入れる紹介ページ。App Store へのボタンつきで、iPhone では上にアプリのバナーも出る（Google・ChatGPT からも見つかる入口）。
+    static let pageURL = URL(string: "https://ryomasolid.github.io/apps/hamuhamu/")!
     static let writeReviewURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")!
     static var shareMessage: String {
-        String(localized: "ハムスターの体重・ごはん・お掃除をかんたん記録できるアプリ「はむはむ日記」🐹\n\(appStoreURL.absoluteString)")
+        String(localized: "ハムスターの体重・ごはん・お掃除をかんたん記録できるアプリ「はむはむ日記」🐹\n\(pageURL.absoluteString)")
     }
 }
 

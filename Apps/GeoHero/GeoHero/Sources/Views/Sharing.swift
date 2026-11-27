@@ -65,11 +65,11 @@ struct AdventureSummary: Equatable {
 
     /// シェアに そえる 文。
     var message: String {
-        "「地理の勇者 RPG」で \(headline) LV\(level)・ぬし \(bosses)/\(bossTotal)・ずかん \(book)/\(bookTotal) #地理の勇者 \(Self.storeURL)"
+        "「地理の勇者 RPG」で \(headline) LV\(level)・ぬし \(bosses)/\(bossTotal)・ずかん \(book)/\(bookTotal) #地理の勇者 \(Self.pageURL)"
     }
 
-    /// App Store の ページ（地理の勇者 RPG）。
-    static let storeURL = "https://apps.apple.com/jp/app/id6813561253"
+    /// 紹介ページ（地理の勇者 RPG）。App Store への ボタンつきで、iPhone では 上に アプリの バナーも 出る。
+    static let pageURL = "https://ryomasolid.github.io/apps/geohero/"
 }
 
 /// シェアの 画面を 出す（ChoiceList の 行から 呼べるよう、UIKit で 上に かぶせる）。

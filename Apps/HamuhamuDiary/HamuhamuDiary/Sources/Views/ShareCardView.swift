@@ -12,7 +12,7 @@ struct ShareCardView: View {
     @Query private var profiles: [HamsterProfile]
 
     /// 画像に添える文。X・LINE では文が残るので、見た人がそのままストアへ行けるようにリンクを付ける（Instagram は文を捨てる）。
-    static let hashtags = "#はむはむ日記 #ハムスター #ハムスターのいる生活\n\(AppLinks.appStoreURL.absoluteString)"
+    static let hashtags = "#はむはむ日記 #ハムスター #ハムスターのいる生活\n\(AppLinks.pageURL.absoluteString)"
 
     var body: some View {
         NavigationStack {

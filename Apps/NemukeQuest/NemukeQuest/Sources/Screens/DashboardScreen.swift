@@ -229,6 +229,6 @@ struct PlayerCard: View {
     }
 
     private func shareText(_ buddy: BuddyStage) -> String {
-        "🔥 連続\(player.streak)日活動中！ Lv.\(player.level)「\(buddy.title)」\(buddy.emoji) 眠気をクエストで撃退してます ⚔️ #ねむけクエスト #NemukeQuest"
+        "🔥 連続\(player.streak)日活動中！ Lv.\(player.level)「\(buddy.title)」\(buddy.emoji) 眠気をクエストで撃退してます ⚔️ #ねむけクエスト #NemukeQuest https://ryomasolid.github.io/apps/nemukequest/"
     }
 }

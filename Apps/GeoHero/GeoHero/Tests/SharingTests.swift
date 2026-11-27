@@ -49,7 +49,7 @@ struct SharingTests {
         #expect(summary.lastBoss == .komaLord)
         #expect(summary.regionName == Region.hakodate.banner.name)
         #expect(summary.message.contains("#地理の勇者"))
-        #expect(summary.message.contains(AdventureSummary.storeURL))
+        #expect(summary.message.contains(AdventureSummary.pageURL))
         UserDefaults.standard.removeObject(forKey: GameState.reviewKey)
     }
 }
