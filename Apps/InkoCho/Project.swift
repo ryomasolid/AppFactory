@@ -1,7 +1,7 @@
 import ProjectDescription
 
-let marketingVersion = "1.0.2"
-let buildNumber = "3"
+let marketingVersion = "1.0.3"
+let buildNumber = "4"
 
 /// AdMob が案内している SKAdNetwork。
 let networkIDs = [
