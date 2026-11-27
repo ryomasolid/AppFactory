@@ -15,8 +15,8 @@ W, H = 1320, 2868
 NIGHT = ("#0B0F1E", "#F1F5F9", "#FBBF24", "#232B4A")
 VIOLET = ("#5B4BD6", "#FFFFFF", "#E4E0FF", "#0B0F1E")
 SLIDES = [
-    ("01_demon", "demon.png", VIOLET, "眠気は<br>倒すものだ", "スリープデーモンをクエストで討伐"),
-    ("02_quests", "quests.png", NIGHT, "眠くなったら<br>タップで戦闘開始", "水・光・ストレッチ…数分でできる眠気対策"),
+    ("01_demon", "demon.png", VIOLET, "眠くなったら<br>1分でシャキッと", "ストレッチ・水・深呼吸の小さなクエスト"),
+    ("02_quests", "quests.png", NIGHT, "眠気を倒して<br>レベルアップ", "午後・食後の眠気をゲーム感覚で撃退"),
     ("03_achievements", "achievements.png", VIOLET, "レベルアップで<br>相棒が進化", "実績11種・めざすは「覚醒王」"),
     ("04_shop", "shop.png", NIGHT, "連続記録を<br>フリーズで守る", "貯めたゴールドでブーストも"),
 ]
