@@ -44,6 +44,7 @@ Bundle ID `tech.sesame.buntama`・iOS 17+・iPhone 縦のみ・SwiftData・**1.0
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-buntama.html ／ サポート: support-buntama.html
+- ASC: Apple ID **6840213867**・SKU buntama・App ID tech.sesame.buntama（2026-11-28 登録）。配信は中国本土以外の174地域・無料・4+・データの収集なし。すべて iris API で入力し、**2026-11-28 10:06 に 1.0 (1) を審査提出**（承認後に自動公開）。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/BunTama-review-1.0.mp4`。
 - スクショ: iPhone 17 Pro で `-demo` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「無料」は書かない。
 - アイコンの元は `Store/icon/icon.html`（headless Chrome で 1024 を撮って JPEG 経由で透過なし PNG に）。
