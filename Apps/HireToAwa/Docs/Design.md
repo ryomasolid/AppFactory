@@ -41,7 +41,7 @@ AdMob 停止中のため 1.0 は広告なし。停止が解けたら次の版で
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-hiretoawa.html ／ サポート: support-hiretoawa.html
-- ASC: 下に追記。配信は中国本土以外の174地域・無料・4+・データの収集なし。
+- ASC: Apple ID **6840230444**・SKU hiretoawa・App ID tech.sesame.hiretoawa（2026-11-28 に Developer サイトで登録）。すべて iris API で入力し、**2026-11-28 11:37 に 1.0 (1) を審査提出**（承認後に自動公開）。提出には apps の contentRightsDeclaration が要る。配信は中国本土以外の174地域・無料・4+・データの収集なし。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/HireToAwa-review-1.0.mp4`。
 - スクショ: iPhone 17 Pro で `-demo` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「無料」は書かない。
 - アイコンの元は `Store/icon/icon.html`。
