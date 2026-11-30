@@ -38,6 +38,6 @@ AdMob 停止中のため 1.0 は広告なし。
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-yorumomo.html ／ サポート: support-yorumomo.html
-- ASC: 未登録。
+- ASC: Apple ID **6841066797**・SKU yorumomo（2026-12-01 に Developer サイトで App ID 登録）。iris API で掲載・英語枠・年齢制限・価格・174地域・データ収集なし・審査メモ・録画・スクショ5枚まで入力ずみ。**ビルドのアップロードは Xcode の「Failed to Use Accounts」で止まっている**（再ログイン後に exportArchive → 紐づけ → 提出）。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/YoruMomo-review-1.0.mp4`。
 - スクショ: `python3 Store/screenshots/generate.py`。アイコンの元は `Store/icon/icon.html`。
