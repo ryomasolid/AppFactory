@@ -39,6 +39,6 @@ AdMob 停止中のため 1.0 は広告なし。
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-yadokae.html ／ サポート: support-yadokae.html
-- ASC: 未登録。
+- ASC: Apple ID **6841046274**・SKU yadokae（2026-12-01 に Developer サイトで App ID 登録）。iris API で入力し、**2026-12-01 00:47 に 1.0 (1) を審査提出**（承認後に自動公開）。en-US の appInfoLocalization は名前つきの POST が 500 になったので、別の名前で作ってから PATCH した。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/Yadokae-review-1.0.mp4`。
 - スクショ: `python3 Store/screenshots/generate.py`（out/ の 1206x2622）。アイコンの元は `Store/icon/icon.html`。
