@@ -42,7 +42,7 @@ AdMob 停止中のため 1.0 は広告なし。停止が解けたら次の版で
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-erafusa.html ／ サポート: support-erafusa.html
-- ASC: Apple ID **6841031887**・SKU erafusa・App ID tech.sesame.erafusa（2026-11-30 に Developer サイトで登録）。アプリ作成・掲載文・英語枠・年齢制限・価格（無料）・中国本土以外の174地域・データの収集なし・審査連絡先/メモ・録画・スクショ5枚（APP_IPHONE_61）まで iris API で入力。承認後に自動公開。
+- ASC: Apple ID **6841031887**・SKU erafusa・App ID tech.sesame.erafusa（2026-11-30 に Developer サイトで登録）。アプリ作成・掲載文・英語枠・年齢制限・価格（無料）・中国本土以外の174地域・データの収集なし・審査連絡先/メモ・録画・スクショ5枚（APP_IPHONE_61）まで iris API で入力。**2026-12-01 に 1.0 (1) を審査提出**（WAITING_FOR_REVIEW・承認後に自動公開）。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/EraFusa-review-1.0.mp4`。
 - スクショ: iPhone 17 Pro の Release で撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「無料」は書かない。
 - アイコンの元は `Store/icon/icon.html`（headless Chrome で 1024 → JPEG を通して透過なし PNG）。
