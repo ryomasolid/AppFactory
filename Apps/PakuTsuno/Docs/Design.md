@@ -39,6 +39,6 @@ AdMob 停止中のため 1.0 は広告なし。
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-pakutsuno.html ／ サポート: support-pakutsuno.html
-- ASC: 未登録。
+- ASC: Apple ID **6841053375**・SKU pakutsuno（2026-12-01 に Developer サイトで App ID 登録）。iris API で入力し、**2026-12-01 01:01 に 1.0 (1) を審査提出**（承認後に自動公開）。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、録画 `Store/PakuTsuno-review-1.0.mp4`。
 - スクショ: `python3 Store/screenshots/generate.py`。アイコンの元は `Store/icon/icon.html`。
