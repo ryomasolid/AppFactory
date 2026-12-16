@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1024px;height:1024px;overflow:hidden}
+</style></head><body>
+<!-- もるビタのアイコン：牧草の地に、赤ピーマンをかかえた茶白のモルモット（横向き）。headless Chrome で 1024 を撮る。 -->
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4DC"/>
+      <stop offset="1" stop-color="#F3E2B4"/>
+    </linearGradient>
+    <clipPath id="bodyclip"><ellipse cx="470" cy="560" rx="330" ry="235"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- 牧草 -->
+  <rect y="780" width="1024" height="244" fill="#9CC36A"/>
+  <g stroke="#6E9A3F" stroke-width="16" stroke-linecap="round">
+    <path d="M90 1000 L130 830"/><path d="M180 1000 L170 850"/><path d="M270 1000 L320 860"/>
+    <path d="M620 1000 L600 860"/><path d="M720 1000 L770 850"/><path d="M880 1000 L860 840"/><path d="M960 1000 L990 870"/>
+  </g>
+  <!-- からだ：茶と白のぶち -->
+  <ellipse cx="470" cy="560" rx="330" ry="235" fill="#C9803F"/>
+  <g clip-path="url(#bodyclip)">
+    <rect x="100" y="300" width="250" height="520" fill="#FBF6EC"/>
+    <ellipse cx="640" cy="700" rx="170" ry="120" fill="#FBF6EC"/>
+  </g>
+  <!-- 耳 -->
+  <path d="M600 360 C 620 300, 700 300, 705 360 C 690 380, 630 385, 600 360 Z" fill="#E39C8F"/>
+  <!-- 目 -->
+  <circle cx="690" cy="470" r="34" fill="#1C1614"/>
+  <circle cx="702" cy="458" r="11" fill="#FFFFFF"/>
+  <!-- 鼻 -->
+  <ellipse cx="790" cy="560" rx="18" ry="13" fill="#D7837D"/>
+  <!-- 前足 -->
+  <ellipse cx="700" cy="770" rx="40" ry="22" fill="#F2DCC5"/>
+  <!-- 赤ピーマン -->
+  <g transform="translate(800 640) rotate(-12)">
+    <path d="M-70 0 C -90 -80, -40 -120, 0 -110 C 40 -120, 90 -80, 70 0 C 60 90, 20 120, 0 120 C -20 120, -60 90, -70 0 Z" fill="#E2402F"/>
+    <path d="M-30 -60 C -40 -20, -40 40, -20 80" stroke="#F47A63" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M0 -112 C 0 -140, 10 -160, 30 -170" stroke="#4F8A3C" stroke-width="22" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- C の葉っぱ -->
+  <g transform="translate(200 210)">
+    <circle r="110" fill="#E9822E"/>
+    <text x="0" y="48" text-anchor="middle" font-family="Hiragino Sans, sans-serif" font-weight="800" font-size="150" fill="#FFFFFF">C</text>
+  </g>
+</svg>
+</body></html>
