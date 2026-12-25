@@ -60,7 +60,7 @@
 ベタを何匹でも登録して、画面の上の名前から切りかえられます。
 
 ■ 安心して使える
-記録と写真は iPhone の中だけに保存されます。アカウント登録はありません。広告もありません。
+記録と写真は iPhone の中だけに保存されます。アカウント登録はありません。画面の下に広告が表示されます。
 
 ※ 表示する注意は目安で、診断ではありません。ヒレがとける・うろこが立つ・何日も食べないときは、アクアショップや魚を診られる動物病院に相談してください。
 ```
@@ -77,11 +77,11 @@
 
 ## 年齢区分
 
-4+（広告なし・質問票はすべて なし／いいえ）
+4+（1.0.1 から「広告」だけ はい。ほかは なし／いいえ）
 
 ## App のプライバシー
 
-データの収集なし（1.0 は広告・外部 SDK なし。AdMob が停止中のため）。
+1.0.1 から AdMob の申告（めだか帳などと同じ16行）。1.0 は「データの収集なし」だった。
 
 ## 英語（English (U.S.)）の枠
 
@@ -107,7 +107,7 @@ Hire to Awa is a care log for betta fish, built around water and fins.
 - Flaring sessions and bubble nests
 - Water change reminders; any number of bettas
 
-Records and photos stay on your device. No account. No ads.
+Records and photos stay on your device. No account. Supported by a banner ad.
 
 Alerts are guidelines, not a diagnosis.
 ```
@@ -123,3 +123,9 @@ Alerts are guidelines, not a diagnosis.
 ベタ専用のアプリは見当たらず、上位はアクアリウム全般の記録アプリ。
 
 **効果を見る:** 公開の4週間後に同じ語で順位を測る。
+
+## 1.0.1 の新機能
+
+```
+・画面の下に広告を表示するようにしました。
+```

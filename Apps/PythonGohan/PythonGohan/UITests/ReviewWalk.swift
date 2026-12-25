@@ -5,6 +5,7 @@ import XCTest
 final class ReviewWalk: XCTestCase {
     func testFirstWeeks() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-noAds"]
         app.launch()
         wait(2)
 

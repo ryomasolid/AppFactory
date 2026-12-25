@@ -28,23 +28,26 @@ struct ShizukuMushiApp: App {
 struct Frame: View {
     @Query(sort: \Chameleon.position) private var all: [Chameleon]
     @State private var tab = Showcase.firstTab
+    @State private var ads = AdBranch()
 
     var body: some View {
         if all.isEmpty {
             Intro()
         } else {
+            // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
             TabView(selection: $tab) {
-                TodayScreen()
+                TodayScreen().adTwig(ads)
                     .tabItem { Label("きょう", systemImage: "sun.max") }.tag(0)
-                WaterScreen()
+                WaterScreen().adTwig(ads)
                     .tabItem { Label("しずく", systemImage: "drop") }.tag(1)
-                FoodScreen()
+                FoodScreen().adTwig(ads)
                     .tabItem { Label("ごはん", systemImage: "ant") }.tag(2)
-                BodyScreen()
+                BodyScreen().adTwig(ads)
                     .tabItem { Label("からだ", systemImage: "heart.text.square") }.tag(3)
-                SetupScreen()
+                SetupScreen().adTwig(ads)
                     .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
             }
+            .task { await ads.begin() }
         }
     }
 }

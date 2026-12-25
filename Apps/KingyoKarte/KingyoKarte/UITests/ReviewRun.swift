@@ -5,6 +5,7 @@ import XCTest
 final class ReviewRun: XCTestCase {
     func testCareFlow() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-noAds"]
         app.launch()
         wait(2)
 

@@ -33,23 +33,26 @@ struct KingyoKarteApp: App {
 struct Shell: View {
     @Query(sort: \Goldfish.rank) private var fish: [Goldfish]
     @State private var tab = Demo.tab
+    @State private var ads = AdClerk()
 
     var body: some View {
         if fish.isEmpty {
             Hello()
         } else {
+            // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
             TabView(selection: $tab) {
-                TodayView()
+                TodayView().adCounter(ads)
                     .tabItem { Label("きょう", systemImage: "drop") }.tag(0)
-                CareListView()
+                CareListView().adCounter(ads)
                     .tabItem { Label("治療", systemImage: "cross.case") }.tag(1)
-                FishListView()
+                FishListView().adCounter(ads)
                     .tabItem { Label("金魚・水槽", systemImage: "fish") }.tag(2)
-                CalcView()
+                CalcView().adCounter(ads)
                     .tabItem { Label("塩・薬の計算", systemImage: "function") }.tag(3)
-                PrefsView()
+                PrefsView().adCounter(ads)
                     .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
             }
+            .task { await ads.begin() }
         }
     }
 }

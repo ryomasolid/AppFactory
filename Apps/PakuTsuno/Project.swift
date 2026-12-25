@@ -1,7 +1,17 @@
 import ProjectDescription
 
-let marketingVersion = "1.0"
-let buildNumber = "1"
+let marketingVersion = "1.0.1"
+let buildNumber = "2"
+
+/// AdMob の SKAdNetwork ID（Google の案内より）。
+let skAdNetworks = [
+    "cstr6suwn9", "4fzdc2evr5", "2u9pt9hc89", "8s468mfl3y", "klf5c3l5u5",
+    "ppxm28t8ap", "424m5254lk", "uw77j35x4d", "578prtvx9j", "4dzt52r2t5",
+    "gta9lk7p23", "e5fvkxwrpn", "zq492l623r", "3qcr597p9d", "3rd42ekr43",
+]
+
+/// 単体テストと画面収録では広告を出さない。
+let withoutAds: Arguments = .arguments(launchArguments: [.launchArgument(name: "-noAds", isEnabled: true)])
 
 let project = Project(
     name: "PakuTsuno",
@@ -28,9 +38,14 @@ let project = Project(
                     "CFBundleVersion": .string(buildNumber),
                     "ITSAppUsesNonExemptEncryption": false,
                     "UISupportedInterfaceOrientations": .array([.string("UIInterfaceOrientationPortrait")]),
+                    // AdMob「ぱくつの」（2026-12-25 登録）。
+                    "GADApplicationIdentifier": "ca-app-pub-6105029932689433~7147001736",
+                    "NSUserTrackingUsageDescription": "興味に合った広告を出すために使います。許可しなくても、ぱくつのの機能はすべて使えます。",
+                    "SKAdNetworkItems": .array(skAdNetworks.map { .dictionary(["SKAdNetworkIdentifier": .string("\($0).skadnetwork")]) }),
                 ]
             ),
-            buildableFolders: ["PakuTsuno/Sources", "PakuTsuno/Resources"]
+            buildableFolders: ["PakuTsuno/Sources", "PakuTsuno/Resources"],
+            dependencies: [.external(name: "GoogleMobileAds")]
         ),
         .target(
             name: "PakuTsunoTests",
@@ -56,14 +71,14 @@ let project = Project(
             name: "PakuTsuno",
             shared: true,
             buildAction: .buildAction(targets: ["PakuTsuno"]),
-            testAction: .targets(["PakuTsunoTests"])
+            testAction: .targets(["PakuTsunoTests"], arguments: withoutAds)
         ),
         // 審査に添える画面収録（Release で UI テストを流す）。
         .scheme(
             name: "PakuTsunoWalk",
             shared: true,
             buildAction: .buildAction(targets: ["PakuTsuno", "PakuTsunoUITests"]),
-            testAction: .targets(["PakuTsunoUITests"], configuration: .release)
+            testAction: .targets(["PakuTsunoUITests"], arguments: withoutAds, configuration: .release)
         ),
     ]
 )

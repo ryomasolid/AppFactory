@@ -33,23 +33,26 @@ struct PythonGohanApp: App {
 struct Home: View {
     @Query(sort: \Snake.order) private var snakes: [Snake]
     @State private var tab = Demo.firstTab
+    @State private var ads = AdPermit()
 
     var body: some View {
         if snakes.isEmpty {
             FirstRun()
         } else {
+            // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
             TabView(selection: $tab) {
-                TodayScreen()
+                TodayScreen().adLedge(ads)
                     .tabItem { Label("きょう", systemImage: "sun.max") }.tag(0)
-                MealsScreen()
+                MealsScreen().adLedge(ads)
                     .tabItem { Label("ごはん", systemImage: "fork.knife") }.tag(1)
-                MoltScreen()
+                MoltScreen().adLedge(ads)
                     .tabItem { Label("脱皮", systemImage: "sparkles") }.tag(2)
-                BodyScreen()
+                BodyScreen().adLedge(ads)
                     .tabItem { Label("体重・温度", systemImage: "scalemass") }.tag(3)
-                SettingsScreen()
+                SettingsScreen().adLedge(ads)
                     .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
             }
+            .task { await ads.begin() }
         }
     }
 }

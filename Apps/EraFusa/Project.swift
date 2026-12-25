@@ -1,7 +1,17 @@
 import ProjectDescription
 
-let marketingVersion = "1.0"
-let buildNumber = "1"
+let marketingVersion = "1.0.1"
+let buildNumber = "2"
+
+/// AdMob の SKAdNetwork ID（Google の案内より）。
+let skAdNetworks = [
+    "cstr6suwn9", "4fzdc2evr5", "2u9pt9hc89", "8s468mfl3y", "klf5c3l5u5",
+    "ppxm28t8ap", "424m5254lk", "uw77j35x4d", "578prtvx9j", "4dzt52r2t5",
+    "gta9lk7p23", "e5fvkxwrpn", "zq492l623r", "3qcr597p9d", "3rd42ekr43",
+]
+
+/// 単体テストと画面収録では広告を出さない。
+let withoutAds: Arguments = .arguments(launchArguments: [.launchArgument(name: "-noAds", isEnabled: true)])
 
 let project = Project(
     name: "EraFusa",
@@ -28,9 +38,14 @@ let project = Project(
                     "CFBundleVersion": .string(buildNumber),
                     "ITSAppUsesNonExemptEncryption": false,
                     "UISupportedInterfaceOrientations": .array([.string("UIInterfaceOrientationPortrait")]),
+                    // AdMob「えらふさ」（2026-12-25 登録）。
+                    "GADApplicationIdentifier": "ca-app-pub-6105029932689433~7122951009",
+                    "NSUserTrackingUsageDescription": "興味に合った広告を出すために使います。許可しなくても、えらふさの機能はすべて使えます。",
+                    "SKAdNetworkItems": .array(skAdNetworks.map { .dictionary(["SKAdNetworkIdentifier": .string("\($0).skadnetwork")]) }),
                 ]
             ),
-            buildableFolders: ["EraFusa/Sources", "EraFusa/Resources"]
+            buildableFolders: ["EraFusa/Sources", "EraFusa/Resources"],
+            dependencies: [.external(name: "GoogleMobileAds")]
         ),
         .target(
             name: "EraFusaTests",
@@ -56,14 +71,14 @@ let project = Project(
             name: "EraFusa",
             shared: true,
             buildAction: .buildAction(targets: ["EraFusa"]),
-            testAction: .targets(["EraFusaTests"])
+            testAction: .targets(["EraFusaTests"], arguments: withoutAds)
         ),
         // 審査に添える画面収録（Release で UI テストを流す）。
         .scheme(
             name: "EraFusaWalk",
             shared: true,
             buildAction: .buildAction(targets: ["EraFusa", "EraFusaUITests"]),
-            testAction: .targets(["EraFusaUITests"], configuration: .release)
+            testAction: .targets(["EraFusaUITests"], arguments: withoutAds, configuration: .release)
         ),
     ]
 )

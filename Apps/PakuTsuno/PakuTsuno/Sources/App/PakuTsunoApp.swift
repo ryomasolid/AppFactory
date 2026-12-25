@@ -29,6 +29,7 @@ struct Main: View {
     @Environment(\.scenePhase) private var phase
     @Query(sort: \Frog.slot) private var frogs: [Frog]
     @State private var tab = Sampler.tab
+    @State private var ads = AdKeeper()
     var watch = Watch()
 
     var body: some View {
@@ -37,18 +38,20 @@ struct Main: View {
             if frogs.isEmpty {
                 Intro()
             } else {
+                // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
                 TabView(selection: $tab) {
-                    TodayScreen()
+                    TodayScreen().lilyPadAd(ads)
                         .tabItem { Label("きょう", systemImage: "calendar.day.timeline.left") }.tag(0)
-                    WeightScreen()
+                    WeightScreen().lilyPadAd(ads)
                         .tabItem { Label("体重", systemImage: "scalemass") }.tag(1)
-                    MealScreen()
+                    MealScreen().lilyPadAd(ads)
                         .tabItem { Label("ごはん", systemImage: "fork.knife.circle") }.tag(2)
-                    HomeScreen()
+                    HomeScreen().lilyPadAd(ads)
                         .tabItem { Label("床・温度", systemImage: "thermometer.sun") }.tag(3)
-                    OptionsScreen()
+                    OptionsScreen().lilyPadAd(ads)
                         .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
                 }
+                .task { await ads.begin() }
             }
         }
         .onChange(of: phase) { _, p in if p != .active { Task { await MealBell.plan(frogs) } } }

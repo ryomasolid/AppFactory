@@ -31,23 +31,26 @@ struct BunTamaApp: App {
 struct Root: View {
     @Query(sort: \Bird.order) private var birds: [Bird]
     @State private var tab = Sample.startTab
+    @State private var ads = PerchAds()
 
     var body: some View {
         if birds.isEmpty {
             Welcome()
         } else {
+            // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
             TabView(selection: $tab) {
-                TodayTab()
+                TodayTab().perchBanner(ads)
                     .tabItem { Label("きょう", systemImage: "sun.horizon") }.tag(0)
-                EggTab()
+                EggTab().perchBanner(ads)
                     .tabItem { Label("たまご", systemImage: "oval.portrait") }.tag(1)
-                HeatTab()
+                HeatTab().perchBanner(ads)
                     .tabItem { Label("発情・明るさ", systemImage: "heart.text.square") }.tag(2)
-                BodyTab()
+                BodyTab().perchBanner(ads)
                     .tabItem { Label("体重・換羽", systemImage: "scalemass") }.tag(3)
-                SetupTab()
+                SetupTab().perchBanner(ads)
                     .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
             }
+            .task { await ads.begin() }
         }
     }
 }

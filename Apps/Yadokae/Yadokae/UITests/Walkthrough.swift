@@ -5,6 +5,7 @@ import XCTest
 final class Walkthrough: XCTestCase {
     func testFirstEvening() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-noAds"]
         app.launch()
         hold(2)
 

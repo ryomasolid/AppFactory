@@ -29,6 +29,7 @@ struct Frame: View {
     @Environment(\.scenePhase) private var phase
     @Query(sort: \Habitat.rank) private var homes: [Habitat]
     @State private var tab = Showcase.tab
+    @State private var ads = AdTide()
     var pulse = Pulse()
 
     var body: some View {
@@ -37,18 +38,20 @@ struct Frame: View {
             if homes.isEmpty {
                 FirstRun()
             } else {
+                // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
                 TabView(selection: $tab) {
-                    CaseView()
+                    CaseView().shoreBanner(ads)
                         .tabItem { Label("きょう", systemImage: "house") }.tag(0)
-                    ClimateView()
+                    ClimateView().shoreBanner(ads)
                         .tabItem { Label("湿度", systemImage: "humidity") }.tag(1)
-                    MoltView()
+                    MoltView().shoreBanner(ads)
                         .tabItem { Label("脱皮", systemImage: "arrow.down.to.line.compact") }.tag(2)
-                    FoodLogView()
+                    FoodLogView().shoreBanner(ads)
                         .tabItem { Label("ごはん", systemImage: "leaf") }.tag(3)
-                    SetupView()
+                    SetupView().shoreBanner(ads)
                         .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
                 }
+                .task { await ads.begin() }
             }
         }
         .onChange(of: phase) { _, p in if p != .active { Task { await DishBell.plan(homes) } } }

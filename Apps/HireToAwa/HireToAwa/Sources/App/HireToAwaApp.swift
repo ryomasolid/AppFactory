@@ -29,6 +29,7 @@ struct Root: View {
     @Environment(\.scenePhase) private var phase
     @Query(sort: \Betta.order) private var all: [Betta]
     @State private var tab = Sample.startTab
+    @State private var ads = AdSluice()
     var redraw = Redraw()
 
     var body: some View {
@@ -37,18 +38,20 @@ struct Root: View {
             if all.isEmpty {
                 Welcome()
             } else {
+                // バナーはタブごとに付ける（TabView の外に置くと iOS 26 のタブバーに重なる）。
                 TabView(selection: $tab) {
-                    TodayView()
+                    TodayView().bannerDock(ads)
                         .tabItem { Label("きょう", systemImage: "drop.circle") }.tag(0)
-                    WaterView()
+                    WaterView().bannerDock(ads)
                         .tabItem { Label("みず", systemImage: "thermometer.medium") }.tag(1)
-                    MealView()
+                    MealView().bannerDock(ads)
                         .tabItem { Label("ごはん", systemImage: "circle.grid.2x2") }.tag(2)
-                    FinView()
+                    FinView().bannerDock(ads)
                         .tabItem { Label("ひれ", systemImage: "fish") }.tag(3)
-                    SettingsView()
+                    SettingsView().bannerDock(ads)
                         .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
                 }
+                .task { await ads.begin() }
             }
         }
         .onChange(of: phase) { _, p in if p != .active { Task { await ChangeReminder.apply(all) } } }

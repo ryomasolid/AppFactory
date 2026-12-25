@@ -66,7 +66,7 @@ D3やビタミンのとりすぎ、カルシウムなしが続いたときはお
 記録と写真は iPhone の中だけに保存されます。アカウント登録はありません。
 
 ■ 料金
-すべての機能を無料で使えます。広告もありません。
+すべての機能を無料で使えます。画面の下に広告が表示されます。
 
 ※ 表示する注意は目安で、診断ではありません。目がくぼむ・何日も食べない・体重がどんどん減るときは、爬虫類を診られる動物病院へ。
 ```
@@ -83,11 +83,11 @@ D3やビタミンのとりすぎ、カルシウムなしが続いたときはお
 
 ## 年齢区分
 
-4+（広告なし・質問票はすべて なし／いいえ）
+4+（1.0.1 から「広告」だけ はい。ほかは なし／いいえ）
 
 ## App のプライバシー
 
-データの収集なし（1.0 は広告・外部 SDK なし。AdMob が停止中のため）。
+1.0.1 から AdMob の申告（めだか帳などと同じ16行）。1.0 は「データの収集なし」だった。
 
 ## 英語（English (U.S.)）の枠
 
@@ -114,7 +114,7 @@ Shizuku Mushi is a care log for pet chameleons, built around water and supplemen
 - Weight compared with four weeks earlier
 - Daily misting reminders at times you choose; any number of chameleons
 
-Records and photos stay on your device. No account. All features are free, with no ads.
+Records and photos stay on your device. No account. All features are free, supported by a banner ad.
 
 Alerts are guidelines, not a diagnosis. If your chameleon has sunken eyes, stops eating or keeps losing weight, see a reptile vet.
 ```
@@ -129,3 +129,9 @@ Alerts are guidelines, not a diagnosis. If your chameleon has sunken eyes, stops
 | 爬虫類 紫外線 | 1 | | 爬虫類 飼育 記録 | 81 |
 
 **効果を見る:** 公開の4週間後に同じ語で順位を測る。
+
+## 1.0.1 の新機能
+
+```
+・画面の下に広告を表示するようにしました。
+```
