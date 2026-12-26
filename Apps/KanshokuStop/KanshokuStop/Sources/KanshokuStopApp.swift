@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct KanshokuStopApp: App {
+    @Environment(\.scenePhase) private var phase
     @State private var book: SnackBook = Sample.isOn ? Sample.book() : SnackBook.open()
 
     var body: some Scene {
@@ -9,6 +10,10 @@ struct KanshokuStopApp: App {
             MainTabs()
                 .environment(book)
                 .tint(Palette.leaf)
+        }
+        // 記録ずみの日に鳴らさないよう、開いたとき・離れるときに置き直す。
+        .onChange(of: phase) { _, new in
+            if new != .inactive { Task { await EveningBell.reset(for: book) } }
         }
     }
 }

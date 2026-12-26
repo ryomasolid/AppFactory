@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct ResultView: View {
@@ -5,6 +6,10 @@ struct ResultView: View {
     let misses: [Question]
     let retry: () -> Void
     let close: () -> Void
+
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("rounds.finished") private var finishedRounds = 0
+    @AppStorage("rounds.asked") private var hasAsked = false
 
     private var score: Int { total - misses.count }
 
@@ -67,6 +72,15 @@ struct ResultView: View {
                 }
             }
             .padding(16)
+        }
+        .task {
+            finishedRounds += 1
+            // 5回以上あそんで、よくできた回のあとに1度だけ評価をお願いする。
+            guard finishedRounds >= 5, !hasAsked, score * 10 >= total * 8, !Demo.on else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            hasAsked = true
+            requestReview()
         }
     }
 }

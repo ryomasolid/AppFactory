@@ -5,9 +5,11 @@ import SwiftUI
 struct TodayScreen: View {
     @Environment(SnackBook.self) private var book
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.scenePhase) private var phase
     @State private var editing: DaySheet.Target?
+    /// 画面に出している日。日付をまたいで開き直したときに、きのうの画面へ記録しないよう入れ替える。
+    @State private var now = Sample.now
 
-    private var now: Date { Sample.now }
     private var key: String { DayKey.of(now) }
 
     var body: some View {
@@ -64,6 +66,8 @@ struct TodayScreen: View {
                         }
                     }
                     .buttonStyle(.plain)
+
+                    BellCard()
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -76,6 +80,10 @@ struct TodayScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $editing) { target in
                 DaySheet(target: target)
+            }
+            .onChange(of: phase) { _, new in if new == .active { now = Sample.now } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+                now = Sample.now
             }
         }
     }

@@ -62,6 +62,27 @@ struct QuizMakerTests {
     }
 }
 
+struct MixedRoundTests {
+    /// まぜるときは、国旗を覚えた国からは首都が出る。
+    @Test func mixAsksTheWeakerTopic() {
+        let p = Learned(defaults: nil)
+        let pool = Array(Country.all.prefix(12))
+        for c in pool {
+            for _ in 0..<3 { p.record(c.code, .flag, correct: true) }
+        }
+        var rng = SystemRandomNumberGenerator()
+        let round = QuizMaker.round(modes: Mode.allCases, pool: pool, count: 12, progress: p, using: &rng)
+        #expect(round.count == 12)
+        #expect(round.allSatisfy { $0.mode.topic == .capital })
+    }
+
+    @Test func roundCanCoverEveryCountry() {
+        var rng = SystemRandomNumberGenerator()
+        let round = QuizMaker.round(modes: [.flagToName], pool: Country.all, count: Country.all.count, progress: Learned(defaults: nil), using: &rng)
+        #expect(Set(round.map(\.answer.code)).count == Country.all.count)
+    }
+}
+
 struct ProgressTests {
     @Test func streakAndWeak() {
         let p = Learned(defaults: nil)

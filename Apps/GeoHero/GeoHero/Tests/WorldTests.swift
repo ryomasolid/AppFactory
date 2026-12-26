@@ -99,6 +99,23 @@ struct WorldTests {
         }
     }
 
+    /// どの 着地点からも 街（か 駅）まで 歩いて 行ける。出口の 前が 山で かこまれていると とじこめられる。
+    /// （2.0 の 八甲田山は 出口の 前が 山だけで、出ると 動けなくなった。）
+    @Test func noLandingIsAPocket() {
+        for map in World.all.values where map.kind == .field {
+            var entries = World.all.values.flatMap { other in other.warps.values.filter { $0.to == map.id }.map(\.at) }
+            for cave in MapID.allCases where cave.isCave {
+                if let exit = World.caveExit(from: cave), exit.map == map.id { entries.append(exit.point) }
+            }
+            let towns = map.warps.filter { $0.value.to.isTown }.map(\.key)
+            for entry in Set(entries) {
+                let seen = Self.reachable(map, from: entry)
+                let missing = towns.filter { !seen.contains($0) }
+                #expect(missing.isEmpty, "\(map.id) の \(entry) から 街 \(missing) へ 歩けない")
+            }
+        }
+    }
+
     /// 県ごとに フィールド・駅・街3つ・ボス2体（山形は 守護神まで）が そろっている。
     @Test(arguments: Region.allCases)
     func everyRegionIsComplete(region: Region) {

@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -5,6 +6,8 @@ import SwiftUI
 struct LogSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
+    @Query private var allLogs: [PondLog]
     @Query(sort: \Vessel.order) private var allVessels: [Vessel]
 
     let vessel: Vessel
@@ -146,6 +149,15 @@ struct LogSheet: View {
         try? context.save()
         let context = context
         Task { await MorningDigest.refresh(context: context) }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        if !Sample.isOn, ThanksNote.claim(logDates: allLogs.map(\.at), kind: kind, version: version) {
+            let ask = requestReview
+            // シートが閉じてから出す。
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                ask()
+            }
+        }
         dismiss()
     }
 }

@@ -50,6 +50,13 @@ enum WaterSense {
         }
     }
 
+    /// 屋外の容器で最近の水温がわからないとき、真冬（12〜2月）は冬眠の水温とみなす。
+    /// これがないと、水温を測らない人に冬じゅう「水換え」を知らせてしまう。
+    static func winterGuess(outdoors: Bool, on day: Date, calendar: Calendar = .current) -> Double? {
+        guard outdoors, [12, 1, 2].contains(calendar.component(.month, from: day)) else { return nil }
+        return 5
+    }
+
     /// 1匹あたりの水の量（L）。いない容器は nil。
     static func litersPerFish(liters: Double, headcount: Int) -> Double? {
         guard headcount > 0 else { return nil }

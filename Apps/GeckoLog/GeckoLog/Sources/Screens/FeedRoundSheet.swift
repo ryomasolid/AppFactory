@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -15,10 +16,18 @@ struct FeedRoundSheet: View {
     /// 選んだうち、食べなかった子。
     @State private var refused: Set<UUID> = []
     @State private var prepared = false
+    /// あげた日時。きのうの分をあとから付けるときに変える。
+    @State private var servedAt = Date()
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("round.count") private var rounds = 0
+    @AppStorage("round.askedFor") private var askedFor = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    DatePicker("あげた日時", selection: $servedAt, in: ...Date())
+                }
                 Section("エサ") {
                     FeederPicker(feeder: $feeder)
                     Stepper("1匹あたり \(count)\(feeder.counter)", value: $count, in: 0...30)
@@ -95,9 +104,8 @@ struct FeedRoundSheet: View {
     }
 
     private func save() {
-        let now = Date()
         for gecko in geckos where selected.contains(gecko.uid) {
-            let entry = CareEntry(kind: .feeding, occurredAt: now, gecko: gecko)
+            let entry = CareEntry(kind: .feeding, occurredAt: servedAt, gecko: gecko)
             entry.accepted = !refused.contains(gecko.uid)
             if entry.accepted {
                 entry.feederCode = feeder.rawValue
@@ -108,7 +116,23 @@ struct FeedRoundSheet: View {
         }
         try? context.save()
         Task { await FeedingAlarm.reschedule(context: context) }
+        rounds += 1
+        askIfRegular()
         dismiss()
+    }
+}
+
+extension FeedRoundSheet {
+    /// まとめて記録を 5 回使った人に、版ごとに 1 回だけ評価をお願いする。拒食の子がいた回は出さない。
+    fileprivate func askIfRegular() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard rounds >= 5, refused.isEmpty, askedFor != version, !Showcase.isOn else { return }
+        askedFor = version
+        let ask = requestReview
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            ask()
+        }
     }
 }
 

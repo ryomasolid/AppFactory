@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -12,6 +13,9 @@ struct DayPanel: View {
     @Environment(\.modelContext) private var context
     @State private var adding = false
     @State private var cheer = 0
+    @Environment(\.requestReview) private var requestReview
+    /// さいごに評価をお願いしたときの連続日数（0 = まだ）。
+    @AppStorage("review.streak") private var askedStreak = 0
 
     private var kind: DayKind { book.kind(on: day) }
     private var isToday: Bool { book.calendar.isDateInToday(day) }
@@ -136,6 +140,15 @@ struct DayPanel: View {
         try? context.save()
         cheer += 1
         Task { await Notice.reschedule(context) }
+        // 7日・30日つづいた夜だけ、それぞれ1回お願いする。
+        guard isToday, !Demo.on else { return }
+        let streak = Book.load(context).streak(today: day)
+        guard let goal = [30, 7].first(where: { streak >= $0 }), goal > askedStreak else { return }
+        askedStreak = goal
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            requestReview()
+        }
     }
 
     private func reopen() {

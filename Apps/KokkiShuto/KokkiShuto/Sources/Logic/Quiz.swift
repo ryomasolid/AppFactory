@@ -123,6 +123,27 @@ enum QuizMaker {
         }
     }
 
+    /// 1回ぶん。国旗と首都をまぜるときは、国ごとに苦手なほう（記録の低いほう）から出す。
+    static func round(
+        modes: [Mode], pool: [Country], count: Int, progress: Learned, using rng: inout some RandomNumberGenerator
+    ) -> [Question] {
+        let topics = Set(modes.map(\.topic))
+        guard topics.count > 1 else {
+            let picked = pick(from: pool, count: count, topic: topics.first ?? .flag, progress: progress, using: &rng)
+            return round(modes: modes, countries: picked, using: &rng)
+        }
+        let scored = pool.map { country -> (country: Country, topic: Topic, score: Double) in
+            let flag = min(progress.mark(country.code, .flag).streak, Learned.masteredStreak)
+            let capital = min(progress.mark(country.code, .capital).streak, Learned.masteredStreak)
+            let topic: Topic = flag == capital ? (Bool.random(using: &rng) ? .flag : .capital) : (flag < capital ? .flag : .capital)
+            return (country, topic, Double(min(flag, capital)) + Double.random(in: 0..<1.6, using: &rng))
+        }
+        return scored.sorted { $0.score < $1.score }.prefix(count).map { item in
+            let mode = modes.filter { $0.topic == item.topic }.randomElement(using: &rng) ?? .flagToName
+            return question(for: item.country, mode: mode, using: &rng)
+        }
+    }
+
     private static func label(_ c: Country, _ mode: Mode) -> String {
         switch mode {
         case .flagToName, .capitalToName: c.name

@@ -21,7 +21,7 @@ struct VesselState {
         mood = freshTemp.map(WaterSense.mood(celsius:))
         lastWaterChange = vessel.latest(.waterChange)?.at
         lastFeed = vessel.latest(.feed)?.at
-        waterInterval = WaterSense.waterChangeInterval(liters: vessel.liters, headcount: vessel.headcount, outdoors: vessel.outdoors, celsius: freshTemp)
+        waterInterval = WaterSense.waterChangeInterval(liters: vessel.liters, headcount: vessel.headcount, outdoors: vessel.outdoors, celsius: freshTemp ?? WaterSense.winterGuess(outdoors: vessel.outdoors, on: now, calendar: calendar))
         let base = calendar.startOfDay(for: lastWaterChange ?? vessel.setUpOn)
         waterDue = calendar.date(byAdding: .day, value: waterInterval, to: base) ?? base
         crowded = WaterSense.isCrowded(liters: vessel.liters, headcount: vessel.headcount, stage: vessel.stage)

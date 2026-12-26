@@ -134,9 +134,10 @@ struct HomeTab: View {
                     Text("10問").tag(10)
                     Text("20問").tag(20)
                     Text("30問").tag(30)
+                    Text("ぜんぶ").tag(0)
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 180)
+                .frame(width: 220)
             }
         }
         .padding(16)
@@ -214,9 +215,7 @@ struct HomeTab: View {
 
     private func start(_ modes: [Mode], pool: [Country]) {
         var rng = SystemRandomNumberGenerator()
-        // まぜるときは、国ごとに出し方を決めるので、国旗と首都の記録の低いほうで選ぶ。
-        let topic = modes.allSatisfy { $0.topic == .capital } ? Topic.capital : .flag
-        let picked = QuizMaker.pick(from: pool, count: count, topic: topic, progress: progress, using: &rng)
-        round = Round(questions: QuizMaker.round(modes: modes, countries: picked, using: &rng))
+        let limit = count == 0 ? pool.count : count
+        round = Round(questions: QuizMaker.round(modes: modes, pool: pool, count: limit, progress: progress, using: &rng))
     }
 }

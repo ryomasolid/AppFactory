@@ -25,6 +25,14 @@ final class Tour: XCTestCase {
         XCTAssertTrue(app.staticTexts["0円の日！"].waitForExistence(timeout: 5))
         wait(1)
 
+        // はじめてしめたあとに、夜のお知らせのさそいが出る。ことわると消える。
+        XCTAssertTrue(app.buttons["offer-yes"].waitForExistence(timeout: 5))
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.lifetime = .keepAlways
+        add(picture)
+        app.buttons["いらない"].tap()
+        XCTAssertTrue(app.buttons["offer-yes"].waitForNonExistence(timeout: 5))
+
         // 必要な出費を足すと「ムダゼロ」になる
         app.buttons["add-spend"].tap()
         let amount = app.textFields["amount"]

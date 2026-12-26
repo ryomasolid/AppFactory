@@ -92,3 +92,45 @@ struct ReviewAskTests {
         #expect(!ReviewAsk.shouldAsk(skippedDays: 9, now: now.addingTimeInterval(50 * 86400), defaults: defaults))
     }
 }
+
+struct EveningBellTests {
+    private func at(_ m: Int, _ d: Int, _ hour: Int) -> Date {
+        tokyo.date(from: DateComponents(year: 2026, month: m, day: d, hour: hour))!
+    }
+
+    @Test func 記録ずみの今日は鳴らさない() {
+        let rings = EveningBell.rings(entries: book([(12, 26, .skipped)]), minute: 21 * 60, now: at(12, 26, 10), calendar: tokyo)
+        #expect(rings.first?.at == at(12, 27, 21))
+        #expect(rings.count == EveningBell.daysAhead - 1)
+    }
+
+    @Test func 時刻を過ぎたら今日は鳴らさない() {
+        let rings = EveningBell.rings(entries: [:], minute: 21 * 60, now: at(12, 26, 22), calendar: tokyo)
+        #expect(rings.first?.at == at(12, 27, 21))
+    }
+
+    @Test func 連続日数を言うのは今日だけ() {
+        let rings = EveningBell.rings(entries: book([(12, 24, .skipped), (12, 25, .skipped)]), minute: 20 * 60 + 30, now: at(12, 26, 10), calendar: tokyo)
+        #expect(rings[0].text.hasPrefix("2日"))
+        #expect(!rings[1].text.contains("2日"))
+    }
+}
+
+struct WeightLineTests {
+    @Test func 体重の文字を読む() {
+        #expect(WeightLine.number("55.2") == 55.2)
+        #expect(WeightLine.number("５５．２") == 55.2)
+        #expect(WeightLine.number("55,2") == 55.2)
+        #expect(WeightLine.number("") == nil)
+        #expect(WeightLine.number("552") == nil)
+    }
+
+    @Test func 期間の外と体重のない日は入れない() {
+        var entries = book([(11, 1, .skipped), (12, 20, .skipped), (12, 25, .skipped), (12, 26, .snacked)])
+        entries[DayKey.of(day(11, 1), calendar: tokyo)]?.weight = "57"
+        entries[DayKey.of(day(12, 20), calendar: tokyo)]?.weight = "56"
+        entries[DayKey.of(day(12, 26), calendar: tokyo)]?.weight = "55.5"
+        #expect(WeightLine.points(entries, days: 30, today: day(12, 26), calendar: tokyo).map(\.kg) == [56, 55.5])
+        #expect(WeightLine.points(entries, days: 90, today: day(12, 26), calendar: tokyo).count == 3)
+    }
+}

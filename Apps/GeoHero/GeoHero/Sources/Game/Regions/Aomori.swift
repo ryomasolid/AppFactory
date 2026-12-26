@@ -271,7 +271,7 @@ extension World {
             "~~...hhh.ppppppp..=.....=......ff=fff........=ffffff..~~",
             "~~..hMMMhppppppp..=.....====...ff=fff........=ffffff..~~",
             "~~.hMMMMMppppppp..=......hhChh.ff=fff........=ffffff..~~",
-            "~~.hMMMMMppppppp..=....hhMM.MMhh.======......=ffffff..~~",
+            "~~.hMMMMMppppppp..=....hh.....hh.======......=ffffff..~~",
             "~~.hMMMMMh..=======...hMMMMMMMMMh.....=......=ffffff..~~",
             "~~..hMMMh...=.........hMMMMMMMMMh.....=......=........~~",
             "~~...hhh....T.........hMMMMMMMMMh.....=......=====....~~",

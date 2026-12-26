@@ -89,3 +89,22 @@ struct LogTableTests {
         #expect(LogTable.quote("\"x\"") == "\"\"\"x\"\"\"")
     }
 }
+
+struct WinterTests {
+    @Test func 真冬の屋外は水温がなくても冬の間隔() {
+        #expect(WaterSense.winterGuess(outdoors: true, on: date(2026, 12, 26)) != nil)
+        #expect(WaterSense.winterGuess(outdoors: true, on: date(2026, 11, 26)) == nil)
+        #expect(WaterSense.winterGuess(outdoors: false, on: date(2026, 12, 26)) == nil)
+        let guess = WaterSense.winterGuess(outdoors: true, on: date(2027, 1, 10))
+        #expect(WaterSense.waterChangeInterval(liters: 20, headcount: 10, outdoors: true, celsius: guess) == 30)
+    }
+
+    @Test func 評価のお願いは続いた人に1回だけ() {
+        let store = UserDefaults(suiteName: "thanks-test")!
+        store.removePersistentDomain(forName: "thanks-test")
+        let dates = (1...12).map { date(2026, 12, $0) }
+        #expect(!ThanksNote.claim(logDates: dates, kind: .loss, version: "1.2", now: date(2026, 12, 20), store: store))
+        #expect(ThanksNote.claim(logDates: dates, kind: .feed, version: "1.2", now: date(2026, 12, 20), store: store))
+        #expect(!ThanksNote.claim(logDates: dates, kind: .feed, version: "1.2", now: date(2026, 12, 21), store: store))
+    }
+}

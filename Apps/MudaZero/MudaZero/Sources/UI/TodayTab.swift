@@ -13,6 +13,8 @@ struct TodayTab: View {
     @Environment(\.scenePhase) private var phase
     @State private var now = Date()
     @State private var editingGoal = false
+    @AppStorage(Notice.onKey) private var noticeOn = false
+    @AppStorage(NightOffer.answeredKey) private var offerAnswered = false
 
     private let cal = Calendar.current
 
@@ -29,6 +31,7 @@ struct TodayTab: View {
                         spends: spends.filter { cal.isDate($0.day, inSameDayAs: today) },
                         marks: marks.filter { cal.isDate($0.day, inSameDayAs: today) }
                     )
+                    if !noticeOn, !offerAnswered, !marks.isEmpty, !Demo.on { NightOffer() }
                     budgetCard(book.pace(budget: budget, today: now))
                     goalCard(book)
                 }

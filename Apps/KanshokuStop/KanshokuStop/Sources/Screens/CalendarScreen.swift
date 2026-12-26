@@ -7,7 +7,8 @@ struct CalendarScreen: View {
     @State private var editing: DaySheet.Target?
 
     private let calendar = Calendar.current
-    private var now: Date { Sample.now }
+    @Environment(\.scenePhase) private var phase
+    @State private var now = Sample.now
 
     var body: some View {
         NavigationStack {
@@ -19,6 +20,7 @@ struct CalendarScreen: View {
                         current: Streak.current(book.entries, today: now),
                         best: Streak.best(book.entries, today: now)
                     )
+                    WeightCard(now: now)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -32,6 +34,7 @@ struct CalendarScreen: View {
             .sheet(item: $editing) { target in
                 DaySheet(target: target)
             }
+            .onChange(of: phase) { _, new in if new == .active { now = Sample.now } }
         }
     }
 
