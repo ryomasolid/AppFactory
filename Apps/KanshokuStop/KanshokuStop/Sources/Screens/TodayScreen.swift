@@ -75,6 +75,7 @@ struct TodayScreen: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
+            .defaultScrollAnchor(Sample.startsAtBottom ? .bottom : .top)
             .background(Palette.paper)
             .navigationTitle("間食ストップ")
             .navigationBarTitleDisplayMode(.inline)

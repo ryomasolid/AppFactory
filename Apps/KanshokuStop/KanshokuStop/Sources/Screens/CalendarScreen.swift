@@ -28,6 +28,7 @@ struct CalendarScreen: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
+            .defaultScrollAnchor(Sample.startsAtBottom ? .bottom : .top)
             .background(Palette.paper)
             .navigationTitle("カレンダー")
             .navigationBarTitleDisplayMode(.inline)

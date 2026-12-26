@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """App Store 用スクショを作る。src/ の素のスクショ（iPhone 17 Pro Max・1320x2868）に見出しを付け、Chrome のヘッドレスで書き出す。
+体重グラフは `-tab 1 -bottom`、お知らせは `-bell.on YES -bottom`。
 src/ は `simctl status_bar <udid> override --time 9:41` のうえ、ほかのアプリを終了してから `-sample -tab N`（ほか下の SLIDES の引数）で起動し、
 `simctl io screenshot` で撮る。iPad（iPad Pro 13・2064x2752）は見出しなしの素のまま JPEG にする。
 ASC には out/ の JPEG（透過なし）を入れる：iPhone 6.9インチ・iPad 13インチ。"""
@@ -18,6 +19,8 @@ CRUST = ("#E07A2E", "#FFFFFF", "#FFE9D6", "#2E2A24")
 SLIDES = [
     ("01_today", "today.png", LEAF, "間食したかを<br>1日1タップで記録", "ログインなし・すぐ使える"),
     ("02_calendar", "calendar.png", PAPER, "我慢できた日は緑<br>ひと月がひと目で", "体重とメモも日ごとに残せる"),
+    ("04_weight", "weight.png", LEAF, "体重の変化が<br>グラフでわかる", "1か月・3か月・1年を切りかえ"),
+    ("05_bell", "bell.png", PAPER, "夜のお知らせで<br>つけ忘れない", "記録した日は鳴りません"),
     ("03_streak", "today-dark.png", CRUST, "連続記録で<br>おやつ我慢が続く", "いまの記録と最長記録を表示"),
 ]
 IPAD = ["ipad-today.png", "ipad-calendar.png"]

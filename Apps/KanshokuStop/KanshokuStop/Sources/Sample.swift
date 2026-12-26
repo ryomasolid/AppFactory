@@ -1,9 +1,11 @@
 import Foundation
 
 /// ストアのスクショ用の見本（起動引数 `-sample`）。端末の記録には触らない。
-/// `-tab 1` でカレンダーから開く。
+/// `-tab 1` でカレンダーから開く。`-bottom` で画面の下のほうから見せる。
 enum Sample {
     static var isOn: Bool { ProcessInfo.processInfo.arguments.contains("-sample") }
+
+    static var startsAtBottom: Bool { isOn && ProcessInfo.processInfo.arguments.contains("-bottom") }
 
     static var firstTab: Int {
         let args = ProcessInfo.processInfo.arguments
