@@ -23,3 +23,8 @@
 - ホームの水そうは `Canvas`。記録している数だけ（9匹まで）、抱卵中の子は卵つきで描く。視差効果を減らす設定では止まる。
 - 起動引数：`-aquarium`（保存しない見本）、`-tab=tank|brood|water|log`、`-hotwater`。
 - scheme `TsubuEbi`＝単体テスト、`TankStroll`＝Release の画面操作テスト（testA → testB の順）。
+
+## 提出
+
+- Apple ID：`6852561245`
+- 1.0 (1)：2026-12-27 に審査へ提出（承認後に自動で公開）。

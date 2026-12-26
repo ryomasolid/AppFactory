@@ -23,3 +23,8 @@
 - たまごのもようは、たまごの ID から作る（毎回同じもようになる）。
 - 起動引数：`-mihonGoya`（保存しない見本）、`-heya 0〜3`、`-shinpai`。
 - scheme `Korotama`＝単体テスト、`CoopStroll`＝Release の画面操作テスト（testA → testB の順）。
+
+## 提出
+
+- Apple ID：`6852561214`
+- 1.0 (1)：2026-12-27 に審査へ提出（承認後に自動で公開）。

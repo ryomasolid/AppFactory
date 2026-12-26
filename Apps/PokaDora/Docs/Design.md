@@ -24,3 +24,8 @@
 - 記録画面は下書き（`Draft`）を持ち、日付を変えると読み直す。温度のはじめの値は前回の値。
 - 起動引数：`-showcase`（保存しない見本）、`-spot sun|diary|meal|body`、`-coldrock`。
 - scheme `PokaDora`＝単体テスト、`CageStroll`＝Release の画面操作テスト（testA → testB の順）。
+
+## 提出
+
+- Apple ID：`6852561131`
+- 1.0 (1)：2026-12-27 に審査へ提出（承認後に自動で公開）。
