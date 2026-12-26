@@ -25,5 +25,8 @@ Bundle ID `tech.sesame.heracafe`・iOS 17+・iPhone 縦のみ・**1.0 は広告�
 
 ## ストア・Web
 
+ASC：Apple ID **6852459324**・SKU heracafe。1.0 (1) を 2026-12-27 に審査提出（承認後に自動公開）。
+年齢制限は「医療情報：まれ／軽度」「健康の話題：あり」で 12+。「規制対象の医療用デバイス」はユーザーの了承をとって「いいえ」と申告。
+
 プライバシー https://ryomasolid.github.io/privacy-heracafe.html ／ サポート support-heracafe.html
 掲載文 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、スクショ `python3 Store/screenshots/generate.py`。
