@@ -38,6 +38,6 @@ AdMob 停止中のため 1.0 は広告なし。
 ## 4. ストア・Web
 
 - プライバシー: https://ryomasolid.github.io/privacy-moruvita.html ／ サポート: support-moruvita.html
-- ASC: 未登録。
+- ASC: Apple ID **6851938327**・SKU moruvita。1.0 (1) を 2026-12-25 に審査提出（承認後に自動公開）。
 - 掲載文と英語枠 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`。
 - スクショ: `python3 Store/screenshots/generate.py`。アイコンの元は `Store/icon/icon.html`。
