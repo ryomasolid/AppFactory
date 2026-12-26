@@ -26,5 +26,9 @@ Bundle ID `tech.sesame.kushuncho`・iOS 17+・iPhone 縦のみ・SwiftData・**1
 
 ## ストア・Web
 
+ASC：Apple ID **6852454689**・SKU kushuncho。1.0 (1) を 2026-12-27 に審査提出（承認後に自動公開）。
+カテゴリはヘルスケア／フィットネス＋メディカル、年齢制限は「医療情報：まれ／軽度」「健康の話題：あり」で 12+。
+「規制対象の医療用デバイス」はユーザーの確認をとって「いいえ」と申告。診断・重症度の判定・薬の提案を足すときは、この申告を見直す。
+
 プライバシー https://ryomasolid.github.io/privacy-kushuncho.html ／ サポート support-kushuncho.html
 掲載文 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、スクショ `python3 Store/screenshots/generate.py`。
