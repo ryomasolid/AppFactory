@@ -28,6 +28,8 @@ Bundle ID `tech.sesame.ferrebiyori`・iOS 17+・iPhone 縦のみ・SwiftData・*
 - `-demo`（保存しない見本）、`-tab 0〜3`、`-worry`（体調が気になる状態）
 - scheme `FerreBiyori`＝単体テスト、`FerreBiyoriStroll`＝Release の画面操作テスト。
 
-## 残り
+## ストア・Web
 
-ストア用スクショの枠づけ・審査用の録画・審査メモ・プライバシー/サポートページ（アプリ内のリンク先）・App ID と ASC の登録。
+- ASC：Apple ID **6852469226**・SKU ferrebiyori。1.0 (1) を 2026-12-27 に審査提出（承認後に自動公開・中国本土以外）。
+- プライバシー https://ryomasolid.github.io/privacy-ferrebiyori.html ／ サポート support-ferrebiyori.html
+- 掲載文 `Store/ASO.md`、審査メモ `Store/ReviewNotes-1.0.md`、スクショ `python3 Store/screenshots/generate.py`、録画 `Store/FerreBiyori-review-1.0.mp4`（前後のホーム画面は切った）。
