@@ -29,6 +29,7 @@ struct Home: View {
     @Environment(\.scenePhase) private var phase
     @Query(sort: \Glider.order) private var all: [Glider]
     @State private var tab = Mock.tab
+    @State private var ad = NightAd()
     var beat = Beat()
 
     var body: some View {
@@ -37,18 +38,20 @@ struct Home: View {
             if all.isEmpty {
                 Welcome()
             } else {
+                // バナーはタブごと（TabView の外に置くと、iOS 26 のタブバーに重なる）。
                 TabView(selection: $tab) {
-                    TonightView()
+                    WithNightAd(ad: ad) { TonightView() }
                         .tabItem { Label("こんや", systemImage: "moon.stars") }.tag(0)
-                    WeightView()
+                    WithNightAd(ad: ad) { WeightView() }
                         .tabItem { Label("体重", systemImage: "scalemass") }.tag(1)
-                    DietView()
+                    WithNightAd(ad: ad) { DietView() }
                         .tabItem { Label("ごはん", systemImage: "carrot") }.tag(2)
-                    NightView()
+                    WithNightAd(ad: ad) { NightView() }
                         .tabItem { Label("ようす", systemImage: "pawprint") }.tag(3)
-                    SettingsView()
+                    WithNightAd(ad: ad) { SettingsView() }
                         .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
                 }
+                .task { await ad.prepare() }
             }
         }
         .onChange(of: phase) { _, p in if p != .active { Task { await SupperBell.plan(all) } } }

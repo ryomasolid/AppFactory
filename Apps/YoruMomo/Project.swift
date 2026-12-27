@@ -1,7 +1,17 @@
 import ProjectDescription
 
-let marketingVersion = "1.0"
-let buildNumber = "1"
+let marketingVersion = "1.0.1"
+let buildNumber = "2"
+
+/// 広告の効果測定に使う SKAdNetwork ID（AdMob の案内より）。
+let adNetworks = [
+    "cstr6suwn9", "4fzdc2evr5", "2u9pt9hc89", "8s468mfl3y", "klf5c3l5u5",
+    "ppxm28t8ap", "424m5254lk", "uw77j35x4d", "578prtvx9j", "4dzt52r2t5",
+    "gta9lk7p23", "e5fvkxwrpn", "zq492l623r", "3qcr597p9d", "3rd42ekr43",
+]
+
+/// テストと画面収録は広告なしで流す。
+let quiet: Arguments = .arguments(launchArguments: [.launchArgument(name: "-noAds", isEnabled: true)])
 
 let project = Project(
     name: "YoruMomo",
@@ -28,9 +38,13 @@ let project = Project(
                     "CFBundleVersion": .string(buildNumber),
                     "ITSAppUsesNonExemptEncryption": false,
                     "UISupportedInterfaceOrientations": .array([.string("UIInterfaceOrientationPortrait")]),
+                    "GADApplicationIdentifier": "ca-app-pub-6105029932689433~2511617148",
+                    "NSUserTrackingUsageDescription": "興味に合った広告を出すために使います。許可しなくても、よるモモの機能はすべて使えます。",
+                    "SKAdNetworkItems": .array(adNetworks.map { .dictionary(["SKAdNetworkIdentifier": .string("\($0).skadnetwork")]) }),
                 ]
             ),
-            buildableFolders: ["YoruMomo/Sources", "YoruMomo/Resources"]
+            buildableFolders: ["YoruMomo/Sources", "YoruMomo/Resources"],
+            dependencies: [.external(name: "GoogleMobileAds")]
         ),
         .target(
             name: "YoruMomoTests",
@@ -56,14 +70,14 @@ let project = Project(
             name: "YoruMomo",
             shared: true,
             buildAction: .buildAction(targets: ["YoruMomo"]),
-            testAction: .targets(["YoruMomoTests"])
+            testAction: .targets(["YoruMomoTests"], arguments: quiet)
         ),
         // 審査に添える画面収録（Release で UI テストを流す）。
         .scheme(
             name: "YoruMomoWalk",
             shared: true,
             buildAction: .buildAction(targets: ["YoruMomo", "YoruMomoUITests"]),
-            testAction: .targets(["YoruMomoUITests"], configuration: .release)
+            testAction: .targets(["YoruMomoUITests"], arguments: quiet, configuration: .release)
         ),
     ]
 )

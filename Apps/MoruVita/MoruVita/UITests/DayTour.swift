@@ -5,6 +5,7 @@ import XCTest
 final class DayTour: XCTestCase {
     func testOneDay() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-noAds"]
         app.launch()
         wait(2)
 
@@ -57,6 +58,32 @@ final class DayTour: XCTestCase {
         for tab in ["ビタミンC", "体重", "ようす", "設定", "きょう"] {
             app.tabBars.buttons[tab].tap()
             wait(2)
+        }
+    }
+
+    /// 広告あり：はじめの登録 → 許可の確認 → どのタブでも下にテスト用の広告。
+    func testShelfOnEveryTab() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let first = app.buttons["first-add"]
+        if first.waitForExistence(timeout: 3) {
+            first.tap()
+            let name = app.textFields["cavy-name"]
+            XCTAssertTrue(name.waitForExistence(timeout: 5))
+            name.tap()
+            name.typeText("Mugi")
+            app.navigationBars.buttons["保存"].tap()
+        }
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if ask.waitForExistence(timeout: 12) { ask.buttons.element(boundBy: 0).tap() }
+        wait(12)
+        for tab in ["きょう", "ビタミンC", "体重", "ようす", "設定"] {
+            app.tabBars.buttons[tab].tap()
+            wait(5)
+            let picture = XCTAttachment(screenshot: app.screenshot())
+            picture.name = tab
+            picture.lifetime = .keepAlways
+            add(picture)
         }
     }
 

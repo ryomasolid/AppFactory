@@ -5,6 +5,7 @@ import XCTest
 final class EveningTour: XCTestCase {
     func testOneNight() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         pause(2)
 
@@ -53,6 +54,31 @@ final class EveningTour: XCTestCase {
         for tab in ["体重", "ごはん", "ようす", "設定", "こんや"] {
             app.tabBars.buttons[tab].tap()
             pause(2)
+        }
+    }
+
+    /// 登録がすんでから許可の確認が出て、テスト用のバナーが各タブの下に出る。
+    func testZBanner() throws {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["welcome-add"].waitForExistence(timeout: 3) {
+            app.buttons["welcome-add"].tap()
+            let name = app.textFields["glider-name"]
+            XCTAssertTrue(name.waitForExistence(timeout: 5))
+            name.tap()
+            name.typeText("Sora")
+            app.navigationBars.buttons["保存"].tap()
+        }
+        let sheet = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if sheet.waitForExistence(timeout: 12) { sheet.buttons.element(boundBy: 0).tap() }
+        pause(12)
+        for tab in ["こんや", "体重", "ごはん", "ようす", "設定"] {
+            app.tabBars.buttons[tab].tap()
+            pause(5)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = tab
+            shot.lifetime = .keepAlways
+            add(shot)
         }
     }
 

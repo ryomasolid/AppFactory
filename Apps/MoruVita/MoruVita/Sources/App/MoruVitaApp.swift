@@ -29,6 +29,7 @@ struct Root: View {
     @Environment(\.scenePhase) private var phase
     @Query(sort: \Cavy.order) private var herd: [Cavy]
     @State private var tab = Sample.firstTab
+    @State private var adUnit: AdUnit?
     var pulse = Pulse()
 
     var body: some View {
@@ -38,17 +39,19 @@ struct Root: View {
                 FirstRun()
             } else {
                 TabView(selection: $tab) {
-                    TodayView()
+                    TodayView().adShelf()
                         .tabItem { Label("きょう", systemImage: "sun.max") }.tag(0)
-                    VitaminView()
+                    VitaminView().adShelf()
                         .tabItem { Label("ビタミンC", systemImage: "leaf") }.tag(1)
-                    WeighView()
+                    WeighView().adShelf()
                         .tabItem { Label("体重", systemImage: "scalemass") }.tag(2)
-                    LookView()
+                    LookView().adShelf()
                         .tabItem { Label("ようす", systemImage: "pawprint") }.tag(3)
-                    SettingsView()
+                    SettingsView().adShelf()
                         .tabItem { Label("設定", systemImage: "gearshape") }.tag(4)
                 }
+                .environment(\.adUnit, adUnit)
+                .task { if let unit = await AdGate.open() { adUnit = unit } }
             }
         }
         .onChange(of: phase) { _, p in if p != .active { Task { await VitaBell.schedule(herd) } } }
