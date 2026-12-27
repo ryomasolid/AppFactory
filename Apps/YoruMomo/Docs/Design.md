@@ -40,6 +40,7 @@ Bundle ID `tech.sesame.yorumomo`・iOS 17+・iPhone 縦のみ・SwiftData・**1.
 - コードは `NightAd`（段取り）と `WithNightAd`（タブの中身＋バナー）。登録がすんでタブが出てから、同意（UMP）→ トラッキングの許可 → SDK の開始を起動ごとに1回。
 - 本番ユニットは App Store 版だけ。DEBUG・シミュレータ・TestFlight・審査、判定できないときは Google のテストユニット。
 - `-demo`（見本）と `-noAds`（テスト・録画）では動かさない。
+- 1.0.1 (2) を 2026-12-27 に審査提出（承認後に自動公開）。
 
 ## 4. ストア・Web
 
