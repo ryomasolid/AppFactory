@@ -8,11 +8,14 @@ struct CalculatorView: View {
     @Environment(\.requestReview) private var requestReview
 
     @State private var input = TeikiInput()
+    @State private var offers = PassOffers()
+    @State private var loaded = false
     @State private var editingTrip: ExtraTrip?
     @State private var showPaywall = false
     @State private var showSaveDialog = false
     @State private var saveName = ""
     @FocusState private var focused: Field?
+    @FocusState private var focusedOffer: TeikiPeriod?
 
     private enum Field { case fare, pass }
 
@@ -20,6 +23,7 @@ struct CalculatorView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 16) {
                     inputCard
@@ -31,10 +35,22 @@ struct CalculatorView: View {
                         emptyHint
                     }
 
+                    PeriodCompareCard(input: input, offers: $offers, focused: $focusedOffer) { period in
+                        input.period = period
+                        input.passPrice = offers[period]
+                    }
+                    .id("compare")
+
                     extraTripsCard
                 }
                 .padding(16)
                 .animation(.snappy, value: input)
+            }
+            .onAppear {
+                if Launch.showCompare {
+                    Task { try? await Task.sleep(for: .seconds(1)); proxy.scrollTo("compare", anchor: .top) }
+                }
+            }
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("定期チェック")
@@ -57,7 +73,7 @@ struct CalculatorView: View {
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("完了") { focused = nil }
+                    Button("完了") { focused = nil; focusedOffer = nil }
                 }
             }
             .sheet(item: $editingTrip) { trip in
@@ -68,17 +84,28 @@ struct CalculatorView: View {
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .onAppear {
                 // デモ／スクショ用の起動引数を反映する。
-                if Launch.isDemo, input == TeikiInput() {
-                    input = Launch.demoInput
+                if !loaded {
+                    loaded = true
+                    if Launch.isDemo {
+                        input = Launch.demoInput
+                        offers = Launch.demoOffers
+                    } else {
+                        let draft = Draft.load()
+                        input = draft.input
+                        offers = draft.offers
+                    }
                 }
                 if Launch.showPaywall { showPaywall = true }
+            }
+            .onChange(of: Draft(input: input, offers: offers)) { _, draft in
+                if loaded, !Launch.isDemo { draft.store() }
             }
             .alert("この区間を保存", isPresented: $showSaveDialog) {
                 TextField("区間名（例：自宅 ⇔ 会社）", text: $saveName)
                 Button("保存") { save() }
                 Button("キャンセル", role: .cancel) {}
             } message: {
-                Text("入力内容を履歴に保存します。")
+                Text("「マイ定期」に保存します。期限のお知らせもつけられます。")
             }
         }
     }
@@ -134,7 +161,7 @@ struct CalculatorView: View {
             Text(title)
                 .font(.subheadline)
             Spacer()
-            TextField("0", value: value, format: .number)
+            TextField("0", value: value.blankWhenZero, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .focused($focused, equals: focus)

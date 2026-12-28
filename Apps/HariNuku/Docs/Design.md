@@ -45,3 +45,10 @@ Bundle ID `tech.sesame.harinuku`・iOS 17+・iPhone 縦のみ・SwiftData・AdMo
 - **2026-11-23 11:03 JST に 1.0 (1) を審査提出**（承認後に自動公開）。
 - スクショ: iPhone 17 Pro で `-sample` を撮って `Store/screenshots/src/` → `python3 Store/screenshots/generate.py` で out/（1206x2622）。「無料」は書かない。
 - アイコンの元は `Store/icon/icon.html`（headless Chrome で 1024 を撮って JPEG 経由で透過なし PNG に）。
+
+## 5. 1.1 (2)（2026-12-28）
+
+- 「ゆうべの様子」に写真1枚（`NightNote.photo`・任意・長い辺 1600px の JPEG）。「きょう」に最近8枚の帯、アルバム、絵はがき（`Views/Album.swift`）。
+- 評価のお願い（`Logic/Cheer.swift`）: ゆうべの様子を保存した直後、急ぎの注意がなく、4晩以上の記録があり、最後の夜が元気なときだけ。版ごとに1回。
+- 起動引数の追加: `-samplePhotos`（見本の絵を写真の代わりに入れる）・`-openAlbum`・`-openCard`。
+- 1.0 で作った記録が 1.1 でそのまま開けることをシミュレータで確認ずみ。

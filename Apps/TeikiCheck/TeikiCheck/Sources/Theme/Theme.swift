@@ -27,6 +27,16 @@ private struct CardBackground: ViewModifier {
     }
 }
 
+extension Binding where Value == Int {
+    /// 0 のときは空欄として見せる。0 が入ったままだと、その手前に打った数字が10倍になってしまう。
+    var blankWhenZero: Binding<Int?> {
+        Binding<Int?>(
+            get: { wrappedValue == 0 ? nil : wrappedValue },
+            set: { wrappedValue = Swift.max(0, $0 ?? 0) }
+        )
+    }
+}
+
 extension View {
     func cardStyle(padding: CGFloat = 18) -> some View {
         modifier(CardBackground(padding: padding))

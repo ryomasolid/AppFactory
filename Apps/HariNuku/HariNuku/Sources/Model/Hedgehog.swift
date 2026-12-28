@@ -42,6 +42,9 @@ final class Hedgehog {
     var grams: [GramPoint] { (weighings ?? []).map { GramPoint(on: $0.on, g: $0.grams) }.sorted { $0.on < $1.on } }
     var nightFacts: [NightFact] { (nights ?? []).map(\.fact).sorted { $0.night < $1.night } }
 
+    /// 写真つきの夜（新しい順）。
+    var photoNights: [NightNote] { (nights ?? []).filter { $0.photo != nil }.sorted { $0.night > $1.night } }
+
     func lastCare(_ kind: CareKind) -> Date? {
         (cares ?? []).filter { $0.kind == kind }.map(\.on).max()
     }
@@ -83,6 +86,8 @@ final class NightNote {
     /// 針がたくさん抜けた（生えかわり）。
     var quillsOut: Bool = false
     var memo: String = ""
+    /// その夜の写真（1枚・任意）。
+    @Attribute(.externalStorage) var photo: Data?
     var hog: Hedgehog?
 
     init(night: Date, served: Double, left: Double, worms: Int = 0, wheel: WheelRun = .some, poop: Dropping = .normal, hog: Hedgehog? = nil) {

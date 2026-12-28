@@ -14,6 +14,10 @@ final class SavedRoute {
     /// 追加利用は JSON でまとめて保存する（SwiftData のスキーマを単純に保つため）。
     var extraTripsData: Data
     var createdAt: Date
+    /// 定期の期限（最後に使える日）。お知らせしないときは nil。
+    var expiresOn: Date?
+    /// 通知の目印。期限を入れたときに決める。
+    var alarmID: String?
 
     init(name: String, input: TeikiInput, createdAt: Date = .now) {
         self.name = name

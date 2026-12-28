@@ -1,11 +1,15 @@
 import Foundation
 import SwiftData
+import SwiftUI
 
 /// スクショ用の見本データ。
 /// `-sample` 見本を入れる／`-tab N` 最初に開くタブ／`-sampleAlert` くりのケージが明け方 19.5℃／`-second` もなかを選ぶ
 enum Sample {
     private static var args: [String] { ProcessInfo.processInfo.arguments }
     static var isOn: Bool { args.contains("-sample") }
+    /// `-openAlbum` アルバムを開いて始める／`-openCard` 絵はがきまで開く（どちらも `-sample -samplePhotos` と使う）
+    static var opensAlbum: Bool { isOn && (args.contains("-openAlbum") || args.contains("-openCard")) }
+    static var opensCard: Bool { isOn && args.contains("-openCard") }
 
     static var startTab: Int {
         guard let i = args.firstIndex(of: "-tab"), i + 1 < args.count else { return 0 }
@@ -40,6 +44,10 @@ enum Sample {
             ctx.insert(RoomReading(at: at(0, 5, 40), celsius: 19.5, humidity: 44, hog: kuri))
         } else {
             ctx.insert(RoomReading(at: at(0, 6, 20), celsius: 25.4, humidity: 53, hog: kuri))
+            // 夜に開いたら、寝る前の1回も入れておく。
+            if cal.component(.hour, from: now) >= 18 {
+                ctx.insert(RoomReading(at: now.addingTimeInterval(-900), celsius: 25.8, humidity: 52, hog: kuri))
+            }
         }
         ctx.insert(RoomReading(at: at(0, 6, 45), celsius: 25.8, humidity: 54, hog: monaka))
 
@@ -58,6 +66,13 @@ enum Sample {
             // 冷えた夜は食べる量が落ちる。
             ctx.insert(NightNote(night: at(1, 0), served: 25, left: 17, worms: 2, wheel: .none, hog: kuri))
         }
+        if args.contains("-samplePhotos") {
+            let memos = ["毛布にもぐってごきげん", "回し車を5分も走っていた", "はじめて手の上で寝た", "おやつを見つけた顔", "おふろのあと", "まんまるになって寝ている"]
+            for (i, n) in (kuri.nights ?? []).sorted(by: { $0.night > $1.night }).prefix(memos.count).enumerated() {
+                n.photo = picture(i)
+                n.memo = memos[i]
+            }
+        }
 
         // 体重：2〜3日おき・2か月。くりはほぼ横ばい、もなかは育ち盛り。
         for back in stride(from: 60, through: 0, by: -3) {
@@ -72,5 +87,22 @@ enum Sample {
             ctx.insert(CareDone(on: at(back, 20), kind: k, hog: kuri))
             ctx.insert(CareDone(on: at(back + 3, 20), kind: k, hog: monaka))
         }
+    }
+
+    /// アルバムの見本の絵（写真の代わり）。
+    @MainActor
+    private static func picture(_ i: Int) -> Data? {
+        let sky: [UInt32] = [0xF6D9B8, 0xCFE3F2, 0xDDEBCF, 0xF3CFCB, 0xE2D7EF, 0xF7E6A9]
+        let floor: [UInt32] = [0xD9A877, 0x9FC2DB, 0xAFCB93, 0xDDA29B, 0xB9A5D3, 0xE0C060]
+        let size: [CGFloat] = [330, 270, 380, 300, 350, 290]
+        let art = ZStack(alignment: .bottom) {
+            Color(light: sky[i], dark: sky[i])
+            Color(light: floor[i], dark: floor[i]).frame(height: 120)
+            HogDrawing().frame(width: size[i], height: size[i]).scaleEffect(x: i % 2 == 0 ? 1 : -1).padding(.bottom, 10)
+        }
+        .frame(width: 440, height: 440).clipped()
+        let r = ImageRenderer(content: art.environment(\.colorScheme, .light))
+        r.scale = 2
+        return r.uiImage?.jpegData(compressionQuality: 0.85)
     }
 }

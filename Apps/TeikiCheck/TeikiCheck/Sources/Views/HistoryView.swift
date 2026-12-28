@@ -5,6 +5,7 @@ import SwiftUI
 struct HistoryView: View {
     @Query(sort: \SavedRoute.createdAt, order: .reverse) private var routes: [SavedRoute]
     @Environment(\.modelContext) private var modelContext
+    @State private var showsDemoDetail = Launch.showDetail
 
     var body: some View {
         NavigationStack {
@@ -24,7 +25,10 @@ struct HistoryView: View {
                     }
                 }
             }
-            .navigationTitle("履歴")
+            .navigationTitle("マイ定期")
+            .navigationDestination(isPresented: $showsDemoDetail) {
+                if let first = routes.first { SavedRouteDetailView(route: first) }
+            }
         }
     }
 
@@ -44,20 +48,29 @@ struct HistoryView: View {
             Text("片道\(Theme.yen(route.oneWayFare))・定期\(Theme.yen(route.passPrice))（\(route.periodMonths)ヶ月）")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let expiry = route.expiresOn {
+                let days = PassExpiry.daysLeft(until: expiry)
+                Label("期限 \(expiry.formatted(.dateTime.month(.defaultDigits).day().locale(Locale(identifier: "ja_JP"))))・\(PassExpiry.label(daysLeft: days))", systemImage: "bell")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(days <= 7 ? Color.orange : Color.accentColor)
+            }
         }
         .padding(.vertical, 2)
     }
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("履歴はまだありません", systemImage: "clock.arrow.circlepath")
+            Label("保存した定期はまだありません", systemImage: "wallet.pass")
         } description: {
-            Text("計算タブで区間を保存すると、ここに表示されます。")
+            Text("計算タブの左上のしおりで保存すると、ここに並びます。期限のお知らせもつけられます。")
         }
     }
 
     private func delete(_ offsets: IndexSet) {
-        for index in offsets { modelContext.delete(routes[index]) }
+        for index in offsets {
+            ExpiryNotifier.cancel(routes[index].alarmID)
+            modelContext.delete(routes[index])
+        }
         try? modelContext.save()
     }
 
@@ -77,6 +90,7 @@ struct SavedRouteDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                ExpiryCard(route: route)
                 ResultCardView(input: route.input, result: TeikiCalculator.calculate(route.input))
             }
             .padding(16)

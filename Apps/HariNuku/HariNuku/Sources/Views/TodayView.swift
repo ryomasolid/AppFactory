@@ -1,9 +1,11 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
 /// 「きょう」タブ：気づき → 温度をはかる → ゆうべの様子 → 体重 → お世話の予定。
 struct TodayView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
     @Query(sort: \Hedgehog.position) private var hogs: [Hedgehog]
     @AppStorage(Current.key) private var current = ""
     @AppStorage(Comfort.lowKey) private var low = 24.0
@@ -26,6 +28,7 @@ struct TodayView: View {
                         noticeList(hog)
                         TempEntry(hog: hog, comfort: comfort) { flash($0) }
                         nightPanel(hog)
+                        AlbumPanel(hog: hog) { nightOpen = true }
                         weightPanel(hog)
                         carePanel(hog)
                     }
@@ -52,7 +55,7 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $nightOpen) {
-                if let hog { NightSheet(hog: hog, night: Self.lastNight()) }
+                if let hog { NightSheet(hog: hog, night: Self.lastNight()) { cheer(hog) } }
             }
         }
     }
@@ -70,14 +73,36 @@ struct TodayView: View {
         }
     }
 
+    /// 記録を保存した直後、元気なときにだけ評価をお願いする。
+    private func cheer(_ hog: Hedgehog) {
+        let args = ProcessInfo.processInfo.arguments
+        guard !args.contains("-noAds"), !Sample.isOn else { return }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        guard Cheer.isGoodMoment(
+            nights: hog.nightFacts,
+            hasUrgent: notices(hog).contains { $0.level == .urgent },
+            askedVersion: UserDefaults.standard.string(forKey: Cheer.key),
+            version: version
+        ) else { return }
+        UserDefaults.standard.set(version, forKey: Cheer.key)
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            requestReview()
+        }
+    }
+
     // MARK: - 気づき
 
-    @ViewBuilder
-    private func noticeList(_ hog: Hedgehog) -> some View {
-        let all = (Warmth.notices(hog.temps, comfort: comfort)
+    private func notices(_ hog: Hedgehog) -> [Notice] {
+        (Warmth.notices(hog.temps, comfort: comfort)
             + Appetite.notices(hog.nightFacts)
             + Weight.notices(hog.grams, months: hog.months)
             + CarePlan.notices(CarePlan.slots(lastDone: hog.lastCare))).ranked
+    }
+
+    @ViewBuilder
+    private func noticeList(_ hog: Hedgehog) -> some View {
+        let all = notices(hog)
         if all.isEmpty {
             Panel {
                 Label("きょうは気になることはありません", systemImage: "checkmark.seal.fill")

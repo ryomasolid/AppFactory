@@ -17,6 +17,8 @@ struct NightSheet: View {
     @State private var chilly = false
     @State private var quills = false
     @State private var memo = ""
+    @State private var photo: Data?
+    var onSaved: () -> Void = {}
 
     private var existing: NightNote? {
         (hog.nights ?? []).first { Calendar.current.isDate($0.night, inSameDayAs: night) }
@@ -25,6 +27,7 @@ struct NightSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                NightPhotoField(data: $photo)
                 Section {
                     LabeledContent("あげた量") {
                         HStack {
@@ -95,6 +98,7 @@ struct NightSheet: View {
             chilly = n.chilly
             quills = n.quillsOut
             memo = n.memo
+            photo = n.photo
         } else if let prev = (hog.nights ?? []).max(by: { $0.night < $1.night }) {
             // あげる量と虫の数はたいてい毎晩同じ。
             served = Fmt.g(prev.servedGrams).replacingOccurrences(of: "g", with: "")
@@ -117,6 +121,8 @@ struct NightSheet: View {
         note.chilly = chilly
         note.quillsOut = quills
         note.memo = memo
+        note.photo = photo
         dismiss()
+        onSaved()
     }
 }

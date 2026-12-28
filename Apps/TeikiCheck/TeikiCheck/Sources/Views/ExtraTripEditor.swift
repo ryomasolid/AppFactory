@@ -22,7 +22,7 @@ struct ExtraTripEditor: View {
                     HStack {
                         Text("定期がなければの片道運賃")
                         Spacer()
-                        TextField("0", value: $draft.oneWayFare, format: .number)
+                        TextField("0", value: $draft.oneWayFare.blankWhenZero, format: .number)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 100)

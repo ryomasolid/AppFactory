@@ -17,11 +17,19 @@ enum Launch {
     /// オンボーディングを強制表示（スクショ撮影用）。
     static var forceOnboarding: Bool { args.contains("-forceOnboarding") }
 
+    /// 期間の比較カードまでスクロールする（スクショ撮影用）。
+    static var showCompare: Bool { args.contains("-showCompare") }
+
+    /// 保存した定期の1件目を開く（スクショ撮影用）。
+    static var showDetail: Bool { args.contains("-showDetail") }
+
     /// 起動時に選択するタブ（"history" で履歴タブ）。
     static var startTab: String? {
         guard let i = args.firstIndex(of: "-startTab"), i + 1 < args.count else { return nil }
         return args[i + 1]
     }
+
+    static let demoOffers = PassOffers(oneMonth: 6930, threeMonths: 19750, sixMonths: 37420)
 
     /// 計算画面に流し込むデモ入力。
     static var demoInput: TeikiInput {
@@ -56,8 +64,12 @@ enum Launch {
             ("自宅 ⇔ 大学", TeikiInput(oneWayFare: 320, passPrice: 34600, period: .sixMonths, commuteDaysPerMonth: 18)),
             ("実家までの帰省ルート", TeikiInput(oneWayFare: 480, passPrice: 24800, period: .threeMonths, commuteDaysPerMonth: 8)),
         ]
-        for (name, input) in samples {
-            context.insert(SavedRoute(name: name, input: input))
+        // 見本の期限は「あと5日・あと96日」。並びは新しい順なので、時刻をずらして順番を決める。
+        let daysLeft: [Int?] = [5, 96, nil]
+        for (index, (name, input)) in samples.enumerated() {
+            let route = SavedRoute(name: name, input: input, createdAt: .now.addingTimeInterval(Double(-index * 60)))
+            route.expiresOn = daysLeft[index].flatMap { Calendar.current.date(byAdding: .day, value: $0, to: .now) }
+            context.insert(route)
         }
         try? context.save()
     }

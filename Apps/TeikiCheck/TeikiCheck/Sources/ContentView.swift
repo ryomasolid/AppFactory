@@ -15,7 +15,7 @@ struct ContentView: View {
                 .tag(0)
 
             HistoryView()
-                .tabItem { Label("履歴", systemImage: "clock.arrow.circlepath") }
+                .tabItem { Label("マイ定期", systemImage: "wallet.pass") }
                 .tag(1)
         }
         .environment(store)
