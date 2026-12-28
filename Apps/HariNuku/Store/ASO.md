@@ -220,3 +220,5 @@ Alerts are guidelines, not a diagnosis. If your hedgehog feels cold, wobbles or 
 ```
 
 **効果を見る:** 公開の3〜4週間後に、表示→閲覧の割合を同じ API で測る。
+
+**2026-12-28 の状況:** ASC に 1.1 を作り、掲載文・スクショ・審査メモまで入力ずみ。ビルドは Xcode のサインイン切れで未アップロード（審査は未提出）。アーカイブは Xcode の Organizer（2026-12-28）にある。
