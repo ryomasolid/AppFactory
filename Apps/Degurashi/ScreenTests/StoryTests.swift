@@ -1,7 +1,7 @@
 import XCTest
 
 final class StoryTests: XCTestCase {
-    let app = XCUIApplication()
+    let app: XCUIApplication = { let a = XCUIApplication(); a.launchArguments = ["-noAds"]; return a }()
 
     /// 登録 → 歯と体重 → ひとこと → おやつ・水 → 日記帳 → グラフ → 食べもの → 設定
     func test1_FirstPage() {
@@ -79,6 +79,29 @@ final class StoryTests: XCTestCase {
         app.launch()
         push(app.buttons["はがす"])
         XCTAssertTrue(app.buttons["写真をはる"].waitForExistence(timeout: 8))
+    }
+
+    /// 広告：ことわっても出る。ひとことを書いているあいだは、たたまれる。
+    func test4_Noticeboard() {
+        app.launchArguments = []
+        app.launch()
+        if app.buttons["welcome"].waitForExistence(timeout: 4) {
+            push(app.buttons["welcome"])
+            push(app.textFields["degu-name"])
+            app.textFields["degu-name"].typeText("Mame")
+            push(app.buttons["degu-save"])
+        }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        let ad = app.webViews.firstMatch
+        XCTAssertTrue(ad.waitForExistence(timeout: 40))
+        sleep(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        push(app.descendants(matching: .any)["words"].firstMatch)
+        sleep(1)
+        XCTAssertFalse(ad.exists && ad.isHittable)
+        push(app.buttons["words-done"])
+        for t in ["日記帳", "歯と体重", "食べもの", "きょう"] { app.tabBars.buttons[t].tap(); sleep(1) }
     }
 
     private func push(_ e: XCUIElement) {

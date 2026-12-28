@@ -32,6 +32,7 @@ struct Shell: View {
                     }
                     .frame(maxHeight: .infinity)
                     dock
+                    Doormat()
                 }
                 .background(Dust.back.ignoresSafeArea())
             } else { FirstPage() }

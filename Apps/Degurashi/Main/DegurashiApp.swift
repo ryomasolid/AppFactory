@@ -16,13 +16,15 @@ struct DegurashiApp: App {
 
 struct MainTabs: View {
     @State private var tab = Demo.on ? Demo.tab : "today"
+    @StateObject private var pin = Pin()
     var body: some View {
         TabView(selection: $tab) {
-            TodayPage().tabItem { Label("きょう", systemImage: "sun.horizon.fill") }.tag("today")
-            JournalPage().tabItem { Label("日記帳", systemImage: "book.closed.fill") }.tag("journal")
-            HealthPage().tabItem { Label("歯と体重", systemImage: "mouth.fill") }.tag("health")
-            FoodPage().tabItem { Label("食べもの", systemImage: "leaf.fill") }.tag("food")
+            Noticeboard(pin) { TodayPage() }.tabItem { Label("きょう", systemImage: "sun.horizon.fill") }.tag("today")
+            Noticeboard(pin) { JournalPage() }.tabItem { Label("日記帳", systemImage: "book.closed.fill") }.tag("journal")
+            Noticeboard(pin) { HealthPage() }.tabItem { Label("歯と体重", systemImage: "mouth.fill") }.tag("health")
+            Noticeboard(pin) { FoodPage() }.tabItem { Label("食べもの", systemImage: "leaf.fill") }.tag("food")
         }
+        .task { await pin.stick() }
     }
 }
 

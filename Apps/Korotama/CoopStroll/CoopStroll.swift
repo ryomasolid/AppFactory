@@ -1,7 +1,7 @@
 import XCTest
 
 final class CoopStroll: XCTestCase {
-    let app = XCUIApplication()
+    let app: XCUIApplication = { let a = XCUIApplication(); a.launchArguments = ["-noAds"]; return a }()
     override func setUpWithError() throws { continueAfterFailure = false }
 
     /// 登録 → たまご → ようす → 明るい時間 → こよみ・カード → うずら → ふ化 → 設定
@@ -62,6 +62,18 @@ final class CoopStroll: XCTestCase {
         XCTAssertTrue(app.buttons["photo-off"].waitForExistence(timeout: 25))
         tap("note-save"); app.terminate(); app.launch()
         tap("write"); XCTAssertTrue(app.buttons["photo-off"].waitForExistence(timeout: 8))
+    }
+
+    /// 広告つきで登録 → 許可はしない → 立て札 → たまごを足せる
+    func testD_Signpost() {
+        app.launchArguments = []; app.launch()
+        if app.buttons["hello"].waitForExistence(timeout: 4) { tap("hello"); app.textFields["name"].tap(); app.textFields["name"].typeText("Kinako"); tap("quail-save") }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        let ad = app.webViews.firstMatch; XCTAssertTrue(ad.waitForExistence(timeout: 40)); sleep(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for t in ["こよみ", "うずら", "ふ化", "たまご"] { app.tabBars.buttons[t].tap(); sleep(1) }
+        tap("gather")
     }
 
     private func tap(_ id: String) { let e = app.descendants(matching: .any)[id].firstMatch; XCTAssertTrue(e.waitForExistence(timeout: 8), id); e.tap() }

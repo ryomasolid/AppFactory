@@ -21,18 +21,21 @@ struct Root: View {
     @AppStorage("current") private var current = ""
     @State private var tab = Sample.on ? Sample.tab : 0
 
+    @State private var seed = Seed.none
+
     private var bird: Bird? { birds.first { $0.id.uuidString == current } ?? birds.first }
 
     var body: some View {
         Group {
             if let bird {
                 TabView(selection: $tab) {
-                    PerchView(bird: bird, birds: birds, current: $current).tabItem { Label("とまり木", systemImage: "bird.fill") }.tag(0)
-                    AlbumView(bird: bird).tabItem { Label("こよみ", systemImage: "calendar") }.tag(1)
-                    NightView(bird: bird).tabItem { Label("よる", systemImage: "moon.stars.fill") }.tag(2)
-                    ScaleView(bird: bird).tabItem { Label("体重", systemImage: "scalemass.fill") }.tag(3)
+                    tray { PerchView(bird: bird, birds: birds, current: $current) }.tabItem { Label("とまり木", systemImage: "bird.fill") }.tag(0)
+                    tray { AlbumView(bird: bird) }.tabItem { Label("こよみ", systemImage: "calendar") }.tag(1)
+                    tray { NightView(bird: bird) }.tabItem { Label("よる", systemImage: "moon.stars.fill") }.tag(2)
+                    tray { ScaleView(bird: bird) }.tabItem { Label("体重", systemImage: "scalemass.fill") }.tag(3)
                 }
                 .id(bird.id)
+                .task { if seed == .none { seed = await Seed.sow() } }
             } else {
                 HelloView()
             }
@@ -40,6 +43,11 @@ struct Root: View {
         .tint(Ink.leaf)
         .preferredColorScheme(.light)
         .fontDesign(.rounded)
+    }
+
+    /// タブの中身の下に、えさ皿（広告）を置く。
+    private func tray(@ViewBuilder _ page: () -> some View) -> some View {
+        VStack(spacing: 0) { page(); SeedTray(seed: seed) }.background(Ink.paper.ignoresSafeArea())
     }
 }
 

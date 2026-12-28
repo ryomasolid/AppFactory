@@ -1,7 +1,7 @@
 import XCTest
 
 final class TankStroll: XCTestCase {
-    let app = XCUIApplication()
+    let app: XCUIApplication = { let a = XCUIApplication(); a.launchArguments = ["-noAds"]; return a }()
     override func setUp() { continueAfterFailure = false }
 
     /// 立ち上げ → はかる → 水換え → 抱卵 → 目 → 水質 → 日誌 → 設定
@@ -59,6 +59,18 @@ final class TankStroll: XCTestCase {
         go("entry-save"); app.terminate(); app.launch()
         app.tabBars.buttons["日誌"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '写真'")).firstMatch.waitForExistence(timeout: 8))
+    }
+
+    /// 底砂（広告）：許可しなくても出て、タブと重ならない
+    func testD_Gravel() {
+        app.launchArguments = []; app.launch()
+        if app.buttons["first"].waitForExistence(timeout: 4) { go("first"); let n = app.textFields["tank-name"]; XCTAssertTrue(n.waitForExistence(timeout: 8)); n.tap(); n.typeText("Cube 30"); go("tank-save") }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        let ad = app.webViews.firstMatch; XCTAssertTrue(ad.waitForExistence(timeout: 40)); sleep(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for t in ["抱卵", "水質", "日誌", "水そう"] { app.tabBars.buttons[t].tap(); sleep(1) }
+        go("measure")
     }
 
     private func go(_ id: String) { let e = app.descendants(matching: .any)[id].firstMatch; XCTAssertTrue(e.waitForExistence(timeout: 8), id); e.tap() }

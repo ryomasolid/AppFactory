@@ -4,6 +4,7 @@ import SwiftUI
 struct KorotamaApp: App {
     @State private var coop: CoopBook
     @State private var room: Room
+    @State private var post = Signpost()
 
     enum Room: Int { case eggs, calendar, flock, hatch }
 
@@ -20,11 +21,13 @@ struct KorotamaApp: App {
             Group {
                 if coop.data.quails.isEmpty { Hello() } else {
                     TabView(selection: $room) {
-                        EggRoom().tabItem { Label("たまご", systemImage: "oval.portrait.fill") }.tag(Room.eggs)
-                        CalendarRoom().tabItem { Label("こよみ", systemImage: "calendar") }.tag(Room.calendar)
-                        FlockRoom().tabItem { Label("うずら", systemImage: "bird.fill") }.tag(Room.flock)
-                        HatchRoom().tabItem { Label("ふ化", systemImage: "timer") }.tag(Room.hatch)
+                        WithSign { EggRoom() }.tabItem { Label("たまご", systemImage: "oval.portrait.fill") }.tag(Room.eggs)
+                        WithSign { CalendarRoom() }.tabItem { Label("こよみ", systemImage: "calendar") }.tag(Room.calendar)
+                        WithSign { FlockRoom() }.tabItem { Label("うずら", systemImage: "bird.fill") }.tag(Room.flock)
+                        WithSign { HatchRoom() }.tabItem { Label("ふ化", systemImage: "timer") }.tag(Room.hatch)
                     }
+                    .environment(post)
+                    .onAppear { post.stand() }
                 }
             }
             .environment(coop).tint(Straw.indigo).foregroundStyle(Straw.ink)

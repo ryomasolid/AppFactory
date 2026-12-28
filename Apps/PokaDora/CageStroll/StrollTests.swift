@@ -1,7 +1,7 @@
 import XCTest
 
 final class StrollTests: XCTestCase {
-    private let app = XCUIApplication()
+    private let app: XCUIApplication = { let a = XCUIApplication(); a.launchArguments = ["-noAds"]; return a }()
     override func setUp() { continueAfterFailure = false }
 
     /// 迎える → 記録 → ライト → 日記・はがき → ごはん → からだ → 設定
@@ -81,6 +81,19 @@ final class StrollTests: XCTestCase {
         hit("save"); app.terminate(); app.launch()
         hit("record"); app.swipeUp(); app.swipeUp()
         XCTAssertTrue(app.buttons["写真をはずす"].waitForExistence(timeout: 8))
+    }
+
+    /// 広告つき：許可はことわる → 下にテスト広告 → 記録も開ける
+    func testD_Pebble() {
+        app.launchArguments = []; app.launch()
+        if app.buttons["welcome"].waitForExistence(timeout: 4) { hit("welcome"); app.textFields["name"].tap(); app.textFields["name"].typeText("Don"); hit("dragon-save") }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        let ad = app.webViews.firstMatch
+        XCTAssertTrue(ad.waitForExistence(timeout: 40)); sleep(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for t in ["日記", "ごはん", "からだ", "ひなた"] { app.tabBars.buttons[t].tap(); sleep(1) }
+        hit("record"); XCTAssertTrue(app.switches["hot-on"].waitForExistence(timeout: 6))
     }
 
     private func hit(_ id: String) { let b = app.descendants(matching: .any)[id].firstMatch; XCTAssertTrue(b.waitForExistence(timeout: 8), id); b.tap() }

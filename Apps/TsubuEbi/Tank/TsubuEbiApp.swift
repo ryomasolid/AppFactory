@@ -4,6 +4,7 @@ import SwiftUI
 struct TsubuEbiApp: App {
     @StateObject private var shelf: Shelf
     @State private var tab: String
+    @StateObject private var bed = Gravel()
 
     init() {
         let a = ProcessInfo.processInfo.arguments
@@ -16,11 +17,12 @@ struct TsubuEbiApp: App {
             Group {
                 if let tank = shelf.current {
                     TabView(selection: $tab) {
-                        TankView(tank: tank).tabItem { Label("水そう", systemImage: "fish.fill") }.tag("tank")
-                        BroodView(tank: tank).tabItem { Label("抱卵", systemImage: "circle.hexagongrid.fill") }.tag("brood")
-                        WaterView(tank: tank).tabItem { Label("水質", systemImage: "drop.fill") }.tag("water")
-                        LogView(tank: tank).tabItem { Label("日誌", systemImage: "text.book.closed.fill") }.tag("log")
+                        TankView(tank: tank).gravel(bed).tabItem { Label("水そう", systemImage: "fish.fill") }.tag("tank")
+                        BroodView(tank: tank).gravel(bed).tabItem { Label("抱卵", systemImage: "circle.hexagongrid.fill") }.tag("brood")
+                        WaterView(tank: tank).gravel(bed).tabItem { Label("水質", systemImage: "drop.fill") }.tag("water")
+                        LogView(tank: tank).gravel(bed).tabItem { Label("日誌", systemImage: "text.book.closed.fill") }.tag("log")
                     }
+                    .onAppear { bed.pour() }
                 } else { FirstTank() }
             }
             .environmentObject(shelf).tint(Glass.coral).foregroundStyle(.white).preferredColorScheme(.dark)

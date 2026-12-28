@@ -24,6 +24,16 @@ Bundle ID `tech.sesame.kushuncho`・iOS 17+・iPhone 縦のみ・SwiftData・**1
 `-demo`（35日の見本・メモリの中だけ）、`-tab N`、`-low`（ふりかえりの下のほう）、`-calm`（きょうが軽い日）。
 録画は scheme `KushunChoWalk`（Release・UITests/Walk.swift）。
 
+## 広告（1.0.1 から）
+
+1.0 は広告なし。1.0.1 (2) から、各タブの中身の下に AdMob のアダプティブバナーを1枠だけ出す。
+
+- アプリ `ca-app-pub-6105029932689433~6799406003`・バナー `ca-app-pub-6105029932689433/7177633774`（2026-12-28 に「ストア未登録」で作成）。**1.0 の公開後に App Store へ紐づけて Verify app を行う**（検索は ID で出なくても、ストアの URL なら出ることがある）。
+- コードは `Sources/Ads/PocketTissue.swift`。最初の登録がすんでから、同意（UMP）→ トラッキングの許可 → SDK の開始を起動ごとに1回。記録の中身は広告に渡さない。
+- 本番ユニットは App Store 版だけ。DEBUG・シミュレータ・TestFlight・審査、判定できないときは Google のテストユニット。
+- `-demo`（見本）と `-noAds`（テスト・録画）では動かさない。
+- 1.0.1 (2) は、1.0 が公開されてから審査に出す。
+
 ## ストア・Web
 
 ASC：Apple ID **6852454689**・SKU kushuncho。1.0 (1) を 2026-12-27 に審査提出（承認後に自動公開）。

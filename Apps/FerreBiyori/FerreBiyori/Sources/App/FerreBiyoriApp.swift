@@ -26,6 +26,7 @@ struct Front: View {
     @Query(sort: \Ferret.position) private var ferrets: [Ferret]
     @AppStorage("chosenFerret") private var chosen = ""
     @State private var tab = Showcase.tab
+    @StateObject private var rope = HammockRope()
 
     private var current: Ferret? { ferrets.first { $0.id.uuidString == chosen } ?? ferrets.first }
 
@@ -33,13 +34,15 @@ struct Front: View {
         Group {
             if let f = current {
                 TabView(selection: $tab) {
-                    HomeScreen(ferret: f).tabItem { Label("ホーム", systemImage: "pawprint.fill") }.tag(0)
-                    DiaryScreen(ferret: f).tabItem { Label("日記", systemImage: "book.closed.fill") }.tag(1)
-                    BodyScreen(ferret: f).tabItem { Label("からだ", systemImage: "heart.text.square.fill") }.tag(2)
-                    ChoreScreen(ferret: f).tabItem { Label("お世話", systemImage: "checklist") }.tag(3)
+                    HomeScreen(ferret: f).modifier(Hammock()).tabItem { Label("ホーム", systemImage: "pawprint.fill") }.tag(0)
+                    DiaryScreen(ferret: f).modifier(Hammock()).tabItem { Label("日記", systemImage: "book.closed.fill") }.tag(1)
+                    BodyScreen(ferret: f).modifier(Hammock()).tabItem { Label("からだ", systemImage: "heart.text.square.fill") }.tag(2)
+                    ChoreScreen(ferret: f).modifier(Hammock()).tabItem { Label("お世話", systemImage: "checklist") }.tag(3)
                 }
                 // 子を切りかえたら、各画面の @Query を作り直す。
                 .id(f.id)
+                .environmentObject(rope)
+                .task { await rope.tie() }
             } else {
                 Welcome()
             }

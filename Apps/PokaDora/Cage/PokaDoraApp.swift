@@ -33,15 +33,18 @@ struct Gate: View {
     @Query(sort: \Dragon.joined) private var dragons: [Dragon]
     @AppStorage("chosen") private var chosen = ""
     @State private var welcoming = false
+    @State private var pebble: String?
 
     var body: some View {
         if let d = dragons.first(where: { $0.uid.uuidString == chosen }) ?? dragons.first {
             TabView(selection: $start) {
-                SunScreen(dragon: d).tabItem { Label("ひなた", systemImage: "sun.max.fill") }.tag(Spot.sun)
-                DiaryScreen(dragon: d).tabItem { Label("日記", systemImage: "book.closed.fill") }.tag(Spot.diary)
-                MealScreen(dragon: d).tabItem { Label("ごはん", systemImage: "leaf.fill") }.tag(Spot.meal)
-                BodyScreen(dragon: d).tabItem { Label("からだ", systemImage: "chart.xyaxis.line") }.tag(Spot.body)
+                floor(SunScreen(dragon: d)).tabItem { Label("ひなた", systemImage: "sun.max.fill") }.tag(Spot.sun)
+                floor(DiaryScreen(dragon: d)).tabItem { Label("日記", systemImage: "book.closed.fill") }.tag(Spot.diary)
+                floor(MealScreen(dragon: d)).tabItem { Label("ごはん", systemImage: "leaf.fill") }.tag(Spot.meal)
+                floor(BodyScreen(dragon: d)).tabItem { Label("からだ", systemImage: "chart.xyaxis.line") }.tag(Spot.body)
             }
+            .environment(\.pebble, pebble)
+            .task { pebble = await PebbleHunt.shared.go() }
         } else {
             VStack(spacing: 22) {
                 Spacer()
@@ -54,5 +57,9 @@ struct Gate: View {
             .frame(maxWidth: .infinity).background(Desert.sand)
             .sheet(isPresented: $welcoming) { DragonSheet(dragon: nil) }
         }
+    }
+
+    private func floor(_ screen: some View) -> some View {
+        VStack(spacing: 0) { screen; Pebble() }.background(Desert.sand.ignoresSafeArea())
     }
 }

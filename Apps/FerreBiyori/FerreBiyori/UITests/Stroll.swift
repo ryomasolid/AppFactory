@@ -4,6 +4,7 @@ import XCTest
 final class Stroll: XCTestCase {
     func testFirstDay() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         press(app.buttons["welcome-add"])
         let name = app.textFields["ferret-name"]
@@ -52,6 +53,7 @@ final class Stroll: XCTestCase {
     /// 開き直しても残っている。1匹目を消すともう1匹に、最後の1匹を消すと最初の画面にもどる。
     func testKeepAndRemove() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         if !app.buttons["welcome-add"].waitForExistence(timeout: 5) { remove(app, all: true) }
         for (n, opener) in [("Uno", "welcome-add"), ("Dos", "もう1匹登録する")] {
@@ -74,6 +76,7 @@ final class Stroll: XCTestCase {
     /// 写真をはる → 保存 → 書き出し → 読みこみ。
     func testPhotoAndArchive() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         if app.buttons["welcome-add"].waitForExistence(timeout: 5) {
             press(app.buttons["welcome-add"])
@@ -93,7 +96,7 @@ final class Stroll: XCTestCase {
         press(app.buttons["データを書き出す"], app)
         let save = app.buttons.matching(NSPredicate(format: "label IN {'保存', 'Save', '移動', 'Move'}")).firstMatch
         press(save)
-        let replace = app.buttons.matching(NSPredicate(format: "label IN {'置き換える', 'Replace'}")).firstMatch
+        let replace = app.buttons.matching(NSPredicate(format: "label IN {'置き換え', '置き換える', 'Replace'}")).firstMatch
         if replace.waitForExistence(timeout: 3) { replace.tap() }
         XCTAssertTrue(app.alerts["書き出しました。"].waitForExistence(timeout: 10))
         app.alerts.buttons.firstMatch.tap()
@@ -101,6 +104,25 @@ final class Stroll: XCTestCase {
         let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'ferrebiyori'")).firstMatch
         press(file)
         XCTAssertTrue(app.alerts["読みこみました。"].waitForExistence(timeout: 10))
+    }
+
+    /// 広告：登録のあとに許可をたずね、ことわってもテスト広告が出て、タブの上におさまる。
+    func testHammock() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["welcome-add"].waitForExistence(timeout: 5) {
+            press(app.buttons["welcome-add"])
+            press(app.textFields["ferret-name"])
+            app.textFields["ferret-name"].typeText("Anzu")
+            press(app.buttons["ferret-save"])
+        }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 40))
+        sleep(2)
+        XCTAssertLessThanOrEqual(app.webViews.firstMatch.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for tab in ["日記", "からだ", "お世話", "ホーム"] { app.tabBars.buttons[tab].tap(); sleep(1) }
+        press(app.buttons["write-today"])
     }
 
     /// いま見ている子を消す。
@@ -111,9 +133,9 @@ final class Stroll: XCTestCase {
             press(row.element(boundBy: row.count > 1 ? 1 : 0))
             press(app.buttons["この子の記録をすべて消す"], app)
             press(app.buttons["すべて消す"].firstMatch)
-            sleep(2)
+            // 消すと設定はひとりでに閉じる。閉じる途中のボタンを押さないように待つ。
+            XCTAssertTrue(app.buttons["settings-close"].waitForNonExistence(timeout: 10))
             XCTAssertEqual(app.state, .runningForeground)
-            if app.buttons["settings-close"].exists { app.buttons["settings-close"].tap() }
         } while all && app.buttons["open-settings"].waitForExistence(timeout: 3)
     }
 

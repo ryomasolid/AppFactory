@@ -1,7 +1,11 @@
 import ProjectDescription
 
-let shortVersion = "1.0"
-let build = "1"
+/// 広告の効果測定（SKAdNetwork）の ID。AdMob の案内より。
+let skAd: Plist.Value = .array("cstr6suwn9 4fzdc2evr5 2u9pt9hc89 8s468mfl3y klf5c3l5u5 ppxm28t8ap 424m5254lk uw77j35x4d 578prtvx9j 4dzt52r2t5 gta9lk7p23 e5fvkxwrpn zq492l623r 3qcr597p9d 3rd42ekr43"
+    .split(separator: " ").map { .dictionary(["SKAdNetworkIdentifier": .string("\($0).skadnetwork")]) })
+
+let shortVersion = "1.0.1"
+let build = "2"
 
 let project = Project(
     name: "KushunCho",
@@ -27,10 +31,14 @@ let project = Project(
                     "CFBundleShortVersionString": .string(shortVersion),
                     "CFBundleVersion": .string(build),
                     "ITSAppUsesNonExemptEncryption": false,
+                    "GADApplicationIdentifier": "ca-app-pub-6105029932689433~6799406003",
+                    "NSUserTrackingUsageDescription": "興味に合った広告を出すために使います。許可しなくても、くしゅん帳の機能はすべて使えます。",
+                    "SKAdNetworkItems": skAd,
                     "UISupportedInterfaceOrientations": .array([.string("UIInterfaceOrientationPortrait")]),
                 ]
             ),
-            buildableFolders: ["KushunCho/Sources", "KushunCho/Resources"]
+            buildableFolders: ["KushunCho/Sources", "KushunCho/Resources"],
+            dependencies: [.external(name: "GoogleMobileAds")]
         ),
         .target(
             name: "KushunChoTests",

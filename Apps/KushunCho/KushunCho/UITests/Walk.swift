@@ -5,6 +5,7 @@ import XCTest
 final class Walk: XCTestCase {
     func testFirstDay() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         // 通知の許可が出たら閉じる。
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.launch()
@@ -80,6 +81,21 @@ final class Walk: XCTestCase {
         rest(2)
         app.navigationBars.buttons["閉じる"].tap()
         rest(1)
+    }
+
+    /// 広告あり：はじめる → 許可の窓はことわる → 下にテスト広告 → ほかのタブも使える。
+    func testZAdSlip() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["start"].waitForExistence(timeout: 4) { app.buttons["start"].tap() }
+        let window = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if window.waitForExistence(timeout: 25) { window.buttons.element(boundBy: 0).tap() }
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 40))
+        rest(2)
+        let bar = app.tabBars.firstMatch.frame, ad = app.webViews.firstMatch.frame
+        XCTAssertLessThanOrEqual(ad.maxY, bar.minY + 1)
+        for tab in ["ふりかえり", "くすり", "受診メモ", "きょう"] { app.tabBars.buttons[tab].tap(); rest(1) }
+        app.buttons["sneeze-plus"].tap()
     }
 
     private func reveal(_ app: XCUIApplication, _ e: XCUIElement) {

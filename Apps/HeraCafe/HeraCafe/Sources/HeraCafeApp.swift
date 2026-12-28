@@ -16,6 +16,7 @@ struct Front: View {
     @Environment(\.requestReview) private var requestReview
     @AppStorage("review.asked") private var asked = false
     @State private var tab = Tasting.tab
+    @State private var unit: String?
 
     var body: some View {
         @Bindable var keeper = keeper
@@ -24,11 +25,12 @@ struct Front: View {
                 StartView()
             } else {
                 TabView(selection: $tab) {
-                    CupView(goStairs: { tab = 1 }).tabItem { Label("きょう", systemImage: "mug") }.tag(0)
-                    StairsView().tabItem { Label("階段", systemImage: "stairs") }.tag(1)
-                    HistoryView().tabItem { Label("これまで", systemImage: "chart.bar.xaxis") }.tag(2)
-                    OptionsView().tabItem { Label("設定", systemImage: "slider.horizontal.3") }.tag(3)
+                    OnCoaster(unit: unit) { CupView(goStairs: { tab = 1 }) }.tabItem { Label("きょう", systemImage: "mug") }.tag(0)
+                    OnCoaster(unit: unit) { StairsView() }.tabItem { Label("階段", systemImage: "stairs") }.tag(1)
+                    OnCoaster(unit: unit) { HistoryView() }.tabItem { Label("これまで", systemImage: "chart.bar.xaxis") }.tag(2)
+                    OnCoaster(unit: unit) { OptionsView() }.tabItem { Label("設定", systemImage: "slider.horizontal.3") }.tag(3)
                 }
+                .task { if unit == nil { unit = await Barista.prepare() } }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in keeper.today = DayNo.of(Date()) }

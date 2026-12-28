@@ -28,6 +28,16 @@ Bundle ID `tech.sesame.ferrebiyori`・iOS 17+・iPhone 縦のみ・SwiftData・*
 - `-demo`（保存しない見本）、`-tab 0〜3`、`-worry`（体調が気になる状態）
 - scheme `FerreBiyori`＝単体テスト、`FerreBiyoriStroll`＝Release の画面操作テスト。
 
+## 広告（1.0.1 から）
+
+1.0 は広告なし。1.0.1 (2) から、各タブの中身の下に AdMob のアダプティブバナーを1枠だけ出す。
+
+- アプリ `ca-app-pub-6105029932689433~7402041237`・バナー `ca-app-pub-6105029932689433/1542163719`（2026-12-28 に「ストア未登録」で作成）。**1.0 の公開後に App Store へ紐づけて Verify app を行う**（検索は ID で出なくても、ストアの URL なら出ることがある）。
+- コードは `Sources/App/Hammock.swift`。最初の登録がすんでから、同意（UMP）→ トラッキングの許可 → SDK の開始を起動ごとに1回。記録の中身は広告に渡さない。
+- 本番ユニットは App Store 版だけ。DEBUG・シミュレータ・TestFlight・審査、判定できないときは Google のテストユニット。
+- `-demo`（見本）と `-noAds`（テスト・録画）では動かさない。
+- 1.0.1 (2) は、1.0 が公開されてから審査に出す。
+
 ## ストア・Web
 
 - ASC：Apple ID **6852469226**・SKU ferrebiyori。1.0 (1) を 2026-12-27 に審査提出（承認後に自動公開・中国本土以外）。

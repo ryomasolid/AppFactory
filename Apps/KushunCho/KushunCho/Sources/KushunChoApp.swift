@@ -32,6 +32,7 @@ struct Shell: View {
     @AppStorage("asked.review") private var askedReview = false
     @State private var tab = Demo.tab
     @State private var today = Ymd.key(Date())
+    @State private var ad = PocketTissue()
 
     var body: some View {
         Group {
@@ -53,15 +54,16 @@ struct Shell: View {
 
     private var tabs: some View {
         TabView(selection: $tab) {
-            TodayScreen(today: today, openBrief: { tab = 3 })
+            TodayScreen(today: today, openBrief: { tab = 3 }).tissue(ad.unit)
                 .tabItem { Label("きょう", systemImage: "nose") }.tag(0)
-            LookBackScreen(today: today)
+            LookBackScreen(today: today).tissue(ad.unit)
                 .tabItem { Label("ふりかえり", systemImage: "calendar") }.tag(1)
-            RemedyScreen(today: today)
+            RemedyScreen(today: today).tissue(ad.unit)
                 .tabItem { Label("くすり", systemImage: "pills") }.tag(2)
-            BriefScreen(today: today)
+            BriefScreen(today: today).tissue(ad.unit)
                 .tabItem { Label("受診メモ", systemImage: "stethoscope") }.tag(3)
         }
+        .task { await ad.open() }
     }
 
     private func rebell() {

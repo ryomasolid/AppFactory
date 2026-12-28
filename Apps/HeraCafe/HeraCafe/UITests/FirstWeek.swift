@@ -5,6 +5,7 @@ import XCTest
 final class FirstWeek: XCTestCase {
     func testPlanAndDrink() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         let next = app.buttons["next"]
         XCTAssertTrue(next.waitForExistence(timeout: 10))
@@ -75,6 +76,7 @@ final class FirstWeek: XCTestCase {
     /// 開きなおしても残っている（ホーム画面が映るので、録画には入れない）。
     func testRecordsSurviveRelaunch() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         let next = app.buttons["next"]
         let coffee = app.buttons["pour-coffee"]
@@ -92,6 +94,27 @@ final class FirstWeek: XCTestCase {
         app.launch()
         XCTAssertTrue(total.waitForExistence(timeout: 10))
         XCTAssertEqual(total.label, before)
+    }
+
+    /// 広告が出ても、飲んだ記録ができる。許可はしない。
+    func testZCoasterShowsAd() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let next = app.buttons["next"]
+        if next.waitForExistence(timeout: 5) {
+            next.tap()
+            app.steppers["cup-coffee"].buttons.element(boundBy: 1).tap()
+            next.tap()
+            next.tap()
+        }
+        let deny = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if deny.waitForExistence(timeout: 25) { deny.tap() }
+        let ad = app.webViews.firstMatch
+        XCTAssertTrue(ad.waitForExistence(timeout: 40))
+        pause(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for name in ["階段", "これまで", "設定", "きょう"] { app.tabBars.buttons[name].tap(); pause(1) }
+        app.buttons["pour-coffee"].tap()
     }
 
     private func pause(_ s: TimeInterval) { Thread.sleep(forTimeInterval: s) }

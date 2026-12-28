@@ -3,6 +3,7 @@ import XCTest
 final class TourTests: XCTestCase {
     func testA_Tour() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         hit(app.buttons["first-start"])
         hit(app.textFields["chin-name"])
@@ -54,6 +55,7 @@ final class TourTests: XCTestCase {
     /// testA のつづき：開き直しても残り、消すと最初にもどる。
     func testB_StayAndLeave() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         hit(app.buttons["page-3"])
         XCTAssertTrue(app.staticTexts["trend-grams"].waitForExistence(timeout: 6))
@@ -69,6 +71,7 @@ final class TourTests: XCTestCase {
     /// 写真だけの1枚を保存して、開きなおすとカードにできる。
     func testC_Photo() {
         let app = XCUIApplication()
+        app.launchArguments = ["-noAds"]
         app.launch()
         if app.buttons["first-start"].waitForExistence(timeout: 4) {
             hit(app.buttons["first-start"])
@@ -88,6 +91,24 @@ final class TourTests: XCTestCase {
         sleep(1)
         app.scrollViews.buttons.element(boundBy: app.scrollViews.buttons.count - 1).tap()
         XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 8))
+    }
+
+    /// 広告：いちばん下に出て、下のならびと重ならない。
+    func testD_Doormat() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["first-start"].waitForExistence(timeout: 4) {
+            hit(app.buttons["first-start"])
+            hit(app.textFields["chin-name"])
+            app.textFields["chin-name"].typeText("Mofuko")
+            hit(app.buttons["chin-save"])
+        }
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if no.waitForExistence(timeout: 25) { no.tap() }
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 40))
+        sleep(2)
+        XCTAssertGreaterThanOrEqual(app.webViews.firstMatch.frame.minY, app.buttons["page-0"].frame.maxY - 1)
+        for n in [1, 2, 3, 0] { hit(app.buttons["page-\(n)"]); sleep(1) }
     }
 
     private func hit(_ e: XCUIElement) {

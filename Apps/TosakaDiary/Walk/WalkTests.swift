@@ -1,7 +1,7 @@
 import XCTest
 
 final class WalkTests: XCTestCase {
-    private let app = XCUIApplication()
+    private let app: XCUIApplication = { let a = XCUIApplication(); a.launchArguments = ["-noAds"]; return a }()
 
     /// はじめての日：登録 → とさか → 日記 → カード → こよみ → パニック → 体重 → 設定。
     func testFirstDay() {
@@ -74,6 +74,26 @@ final class WalkTests: XCTestCase {
         XCTAssertTrue(app.buttons["写真をかえる"].waitForExistence(timeout: 25))
         tap(app.buttons["note-save"])
         XCTAssertTrue(app.descendants(matching: .any)["写真"].firstMatch.waitForExistence(timeout: 8))
+    }
+
+    /// 広告つきで開く。追跡はことわる。
+    func testSeedTray() {
+        app.launchArguments = []
+        app.launch()
+        if app.buttons["hello-add"].waitForExistence(timeout: 4) {
+            tap(app.buttons["hello-add"])
+            tap(app.textFields["bird-name"])
+            app.textFields["bird-name"].typeText("Popo")
+            tap(app.buttons["bird-save"])
+        }
+        let refuse = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 0)
+        if refuse.waitForExistence(timeout: 25) { refuse.tap() }
+        let ad = app.webViews.firstMatch
+        XCTAssertTrue(ad.waitForExistence(timeout: 40))
+        sleep(2)
+        XCTAssertLessThanOrEqual(ad.frame.maxY, app.tabBars.firstMatch.frame.minY + 1)
+        for t in ["こよみ", "よる", "体重", "とまり木"] { app.tabBars.buttons[t].tap(); sleep(1) }
+        tap(app.buttons["crest-up"])
     }
 
     private func tap(_ e: XCUIElement) {
