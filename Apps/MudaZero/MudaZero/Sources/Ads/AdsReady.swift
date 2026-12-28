@@ -12,7 +12,8 @@ final class AdsReady {
     enum Stage { case idle, asking, ready, off }
 
     private(set) var stage: Stage = AdsReady.muted ? .off : .idle
-    private var sandbox = false
+    /// App Store から入れた版だと確かめられたか。TestFlight・審査・判定できないときはテスト用にする。
+    private var bought = false
 
     /// `-noAds`（テスト・録画）と `-demo`（スクショ）では出さない。
     static var muted: Bool {
@@ -41,7 +42,7 @@ final class AdsReady {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if let result = try? await AppTransaction.shared, case .verified(let tx) = result {
-            sandbox = tx.environment == .sandbox
+            bought = tx.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         stage = .ready
@@ -52,7 +53,7 @@ final class AdsReady {
         #if DEBUG
         return Self.testUnit
         #else
-        return sandbox ? Self.testUnit : Self.liveUnit
+        return bought ? Self.liveUnit : Self.testUnit
         #endif
     }
 

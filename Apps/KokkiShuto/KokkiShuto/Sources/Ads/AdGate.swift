@@ -11,7 +11,8 @@ final class AdGate {
     enum Phase { case waiting, asking, ready, off }
 
     private(set) var phase: Phase
-    private var sandbox = false
+    /// App Store から入れた版だと確かめられたか。TestFlight・審査・判定できないときはテスト用にする。
+    private var fromStore = false
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -34,7 +35,7 @@ final class AdGate {
             return
         }
         if case .verified(let tx)? = try? await AppTransaction.shared {
-            sandbox = tx.environment == .sandbox
+            fromStore = tx.environment == .production
         }
         let config = GADMobileAds.sharedInstance().requestConfiguration
         config.tagForChildDirectedTreatment = true
@@ -49,7 +50,7 @@ final class AdGate {
         #if DEBUG
         Self.testUnit
         #else
-        sandbox ? Self.testUnit : Self.liveUnit
+        fromStore ? Self.liveUnit : Self.testUnit
         #endif
     }
 

@@ -31,6 +31,7 @@ struct TodayTab: View {
                         spends: spends.filter { cal.isDate($0.day, inSameDayAs: today) },
                         marks: marks.filter { cal.isDate($0.day, inSameDayAs: today) }
                     )
+                    if let day = book.forgottenYesterday(today: now) { YesterdayCard(day: day) }
                     if !noticeOn, !offerAnswered, !marks.isEmpty, !Demo.on { NightOffer() }
                     budgetCard(book.pace(budget: budget, today: now))
                     goalCard(book)
@@ -42,6 +43,10 @@ struct TodayTab: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .onChange(of: phase) { _, p in if p == .active { now = Date() } }
+        // 開いたまま日付が変わったら、きのうの画面に記録しないよう入れ替える。
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            now = Date()
+        }
         .sheet(isPresented: $editingGoal) { GoalForm() }
     }
 
@@ -217,7 +222,7 @@ struct GoalForm: View {
                     Button("保存") {
                         if goalYen == 0 || restart { goalStart = Calendar.current.startOfDay(for: Date()).timeIntervalSinceReferenceDate }
                         goalName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        goalYen = yen ?? 0
+                        goalYen = min(yen ?? 0, Money.limit)
                         dismiss()
                     }
                     .disabled((yen ?? 0) <= 0)

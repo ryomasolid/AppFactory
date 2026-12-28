@@ -103,6 +103,14 @@ struct Book {
         return n
     }
 
+    /// きのうだけしめ忘れているとき、その日。おとといまでに記録がない人には出さない。
+    func forgottenYesterday(today: Date) -> Date? {
+        let yesterday = previous(calendar.startOfDay(for: today))
+        guard case .open = kind(on: yesterday) else { return nil }
+        if case .open = kind(on: previous(yesterday)) { return nil }
+        return yesterday
+    }
+
     /// これまでで一番長くつづいた日数。
     func bestStreak(through today: Date) -> Int {
         let days = (Array(byDay.keys) + Array(closed)).filter { $0 <= calendar.startOfDay(for: today) }.sorted()
@@ -120,6 +128,7 @@ struct Book {
     /// がまんした分＝浮いたお金。ムダゼロの日は ふだんのムダ ぶん、ついつい の日は ふだんより少なかった分。
     func saved(from start: Date, through today: Date, usual: Int) -> Int {
         guard usual > 0 else { return 0 }
+        let usual = min(usual, Money.limit)
         var day = calendar.startOfDay(for: start)
         let end = calendar.startOfDay(for: today)
         var total = 0

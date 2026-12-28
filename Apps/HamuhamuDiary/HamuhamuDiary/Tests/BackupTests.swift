@@ -78,6 +78,30 @@ struct BackupTests {
         #expect(plan.adds.first?.updatedAt == "2026-06-05T20:00:00.000Z")
     }
 
+    /// 同じ日に2件書いた日記を新しい端末に移しても、どちらも残る。
+    @MainActor
+    @Test func twoRecordsOnOneDaySurviveATransfer() throws {
+        var morning = record("2026-06-05", updatedAt: "2026-06-05T08:00:00.000Z")
+        var evening = record("2026-06-05", updatedAt: "2026-06-05T20:00:00.000Z")
+        morning.id = "a"; evening.id = "b"
+        let file = DataSnapshot(records: [morning, evening])
+
+        let container = try ModelContainer(for: Schema(AppSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        #expect(try DiaryData.merge(file, into: context).added == 2)
+        // もう一度取り込んでも増えない。
+        #expect(try DiaryData.merge(file, into: context).total == 0)
+        #expect(try context.fetchCount(FetchDescriptor<DiaryRecord>()) == 2)
+
+        // 片方だけ直したファイルなら、その1件だけ入れかわる。
+        evening.memo = "直した"
+        evening.updatedAt = "2026-06-06T08:00:00.000Z"
+        #expect(try DiaryData.merge(DataSnapshot(records: [morning, evening]), into: context) == .init(added: 0, updated: 1))
+        let memos = try context.fetch(FetchDescriptor<DiaryRecord>()).map(\.memo)
+        #expect(memos.count == 2)
+        #expect(memos.contains("直した"))
+    }
+
     @Test func reminderTakesTheLaterReplacementDate() {
         let existing = [ReminderDTO(id: "a", name: "", lastDate: "2026-06-01", cycleDays: 7, category: "", emoji: ""),
                         ReminderDTO(id: "b", name: "", lastDate: nil, cycleDays: 7, category: "", emoji: ""),
@@ -115,6 +139,19 @@ struct TransferFormatTests {
         let date = try #require(DayFormat.date(from: "2026-02-03"))
         #expect(DayFormat.string(from: date) == "2026-02-03")
         #expect(DayFormat.date(from: "2026-02") == nil)
+    }
+
+    @Test(arguments: [Calendar.Identifier.gregorian, .japanese, .buddhist])
+    func dayStringsAreWesternOnAnyDeviceCalendar(id: Calendar.Identifier) throws {
+        let calendar = Calendar(identifier: id)
+        let date = try #require(DayFormat.date(from: "2026-12-26", calendar: calendar))
+        #expect(DayFormat.string(from: date, calendar: Calendar(identifier: .gregorian)) == "2026-12-26")
+        #expect(DayFormat.string(from: date, calendar: calendar) == "2026-12-26")
+    }
+
+    @Test func readsBackupsWrittenWithTheJapaneseCalendar() throws {
+        let date = try #require(DayFormat.date(from: "0008-12-26"))
+        #expect(DayFormat.string(from: date) == "2026-12-26")
     }
 
     @Test func timestampsMatchJavaScriptToISOString() throws {

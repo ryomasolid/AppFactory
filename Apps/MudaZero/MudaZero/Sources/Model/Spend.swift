@@ -23,7 +23,12 @@ final class Spend {
         SpendType(rawValue: categoryRaw) ?? (isWant ? .otherWant : .otherNeed)
     }
 
-    var entry: Entry { Entry(day: day, yen: yen, category: category) }
+    var entry: Entry { Entry(day: day, yen: min(yen, Money.limit), category: category) }
+}
+
+/// 1件に入れられる金額の上限。桁の打ちまちがいで合計があふれて、アプリが開けなくなるのを防ぐ。
+enum Money {
+    static let limit = 9_999_999
 }
 
 /// 「この日はムダ遣いしなかった」としめた日。

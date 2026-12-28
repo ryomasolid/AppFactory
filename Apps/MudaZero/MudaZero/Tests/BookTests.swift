@@ -136,3 +136,31 @@ struct NightPlanTests {
         #expect(nights.first?.body.contains("2日") == true)
     }
 }
+
+struct ForgottenDayTests {
+    @Test func きのうだけ抜けていたら教える() {
+        let b = Book(entries: [], closedDays: [d(12, 24)], calendar: cal)
+        #expect(b.forgottenYesterday(today: d(12, 26)) == cal.startOfDay(for: d(12, 25)))
+    }
+
+    @Test func 記録があるときと_はじめての人には出さない() {
+        #expect(Book(entries: [want(12, 25, 300)], closedDays: [d(12, 24)], calendar: cal).forgottenYesterday(today: d(12, 26)) == nil)
+        #expect(Book(entries: [], closedDays: [], calendar: cal).forgottenYesterday(today: d(12, 26)) == nil)
+    }
+
+    @Test func きのうをしめると連続がつながる() {
+        let b = Book(entries: [], closedDays: [d(12, 23), d(12, 24), d(12, 25)], calendar: cal)
+        #expect(b.streak(today: d(12, 26)) == 3)
+    }
+}
+
+struct HugeAmountTests {
+    /// 桁を打ちまちがえた記録が2件あっても、合計があふれて落ちない。
+    @Test func とても大きな金額でも落ちない() {
+        let spends = [Spend(day: d(12, 25), yen: .max, category: .cafe), Spend(day: d(12, 25), yen: .max, category: .cafe)]
+        let b = Book(spends: spends, marks: [], calendar: cal)
+        #expect(b.month(of: d(12, 25)).want == Money.limit * 2)
+        let closed = Book(entries: [], closedDays: [d(12, 24), d(12, 25)], calendar: cal)
+        #expect(closed.saved(from: d(12, 1), through: d(12, 26), usual: .max) == Money.limit * 2)
+    }
+}

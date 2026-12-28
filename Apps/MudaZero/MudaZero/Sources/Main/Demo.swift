@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// スクショ用の見本。起動引数 `-demo`（`-tab N` で最初のタブ・`-demoClosed` できょうを0円でしめた形・`-hello` ではじめての画面）。
+/// スクショ用の見本。起動引数 `-demo`（`-tab N` で最初のタブ・`-demoClosed` できょうを0円でしめた形・`-demoMissed` できのうをしめ忘れた形・`-hello` ではじめての画面）。
 enum Demo {
     private static var args: [String] { ProcessInfo.processInfo.arguments }
     static var on: Bool { args.contains("-demo") }
@@ -40,6 +40,7 @@ enum Demo {
         ]
         for (i, mark) in pattern.enumerated() {
             let day = ago(pattern.count - i)
+            if args.contains("-demoMissed"), i == pattern.count - 1 { continue }
             switch mark {
             case "0":
                 context.insert(DayMark(day: day))

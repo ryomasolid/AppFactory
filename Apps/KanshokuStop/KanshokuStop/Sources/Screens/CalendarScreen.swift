@@ -36,6 +36,9 @@ struct CalendarScreen: View {
                 DaySheet(target: target)
             }
             .onChange(of: phase) { _, new in if new == .active { now = Sample.now } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+                now = Sample.now
+            }
         }
     }
 

@@ -177,7 +177,7 @@ extension Country {
         .init(code: "CD", name: "コンゴ民主共和国", capital: "キンシャサ", region: .africa),
         .init(code: "CG", name: "コンゴ共和国", capital: "ブラザビル", region: .africa),
         .init(code: "GA", name: "ガボン", capital: "リーブルビル", region: .africa),
-        .init(code: "GQ", name: "赤道ギニア", capital: "マラボ", region: .africa),
+        .init(code: "GQ", name: "赤道ギニア", capital: "シウダ・デ・ラ・パス", region: .africa, note: "2026年1月にマラボからの移転が宣言された。政府のはたらきの多くは今もマラボにある。"),
         .init(code: "CM", name: "カメルーン", capital: "ヤウンデ", region: .africa),
         .init(code: "CF", name: "中央アフリカ", capital: "バンギ", region: .africa),
         .init(code: "TD", name: "チャド", capital: "ンジャメナ", region: .africa),

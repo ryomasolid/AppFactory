@@ -53,40 +53,49 @@ struct QuizView: View {
     // MARK: - 出題
 
     private func play(_ q: Question) -> some View {
-        VStack(spacing: 0) {
-            ProgressView(value: Double(index), total: Double(questions.count))
-                .tint(Hue.color(q.mode.topic))
-                .padding(.horizontal, 16)
+        GeometryReader { screen in
+            // iPhone SE のような低い画面では、答えのカードまで入るように問題の枠を低くする。
+            let low = screen.size.height < 640
+            ScrollView {
+                VStack(spacing: 0) {
+                    ProgressView(value: Double(index), total: Double(questions.count))
+                        .tint(Hue.color(q.mode.topic))
+                        .padding(.horizontal, 16)
 
-            VStack(spacing: 10) {
-                Text(q.mode.question)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Hue.color(q.mode.topic))
-                promptView(q)
-                    .frame(maxWidth: .infinity, minHeight: 150)
-                    .background(Hue.card, in: .rect(cornerRadius: 18))
+                    VStack(spacing: 10) {
+                        Text(q.mode.question)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(Hue.color(q.mode.topic))
+                        promptView(q, low: low)
+                            .frame(maxWidth: .infinity, minHeight: low ? 96 : 150)
+                            .background(Hue.card, in: .rect(cornerRadius: 18))
+                    }
+                    .padding(low ? 10 : 16)
+
+                    choicesView(q)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
+                }
             }
-            .padding(16)
-
-            choicesView(q)
-                .padding(.horizontal, 16)
-
-            Spacer(minLength: 12)
-
-            if let chosen {
-                answerCard(q, chosen: chosen)
-                    .padding(16)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            .scrollBounceBehavior(.basedOnSize)
+            // 「つぎへ」が画面の外に出ないよう、答えのカードは下に固定する。
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let chosen {
+                    answerCard(q, chosen: chosen)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, low ? 8 : 16)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
         }
         .animation(.snappy(duration: 0.25), value: chosen)
         .id(q.id)
     }
 
-    @ViewBuilder private func promptView(_ q: Question) -> some View {
+    @ViewBuilder private func promptView(_ q: Question, low: Bool) -> some View {
         if q.mode == .flagToName {
             Text(q.prompt)
-                .font(.system(size: 120))
+                .font(.system(size: low ? 76 : 120))
                 .accessibilityLabel("国旗")
         } else {
             Text(q.prompt)

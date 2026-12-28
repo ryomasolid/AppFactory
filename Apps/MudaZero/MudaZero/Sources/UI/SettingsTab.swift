@@ -69,9 +69,9 @@ struct SettingsTab: View {
             .sheet(isPresented: $editingGoal) { GoalForm() }
             .onChange(of: noticeOn) { _, on in
                 Task {
-                    if on, !(await Notice.ask()) {
-                        noticeOn = false
-                        denied = true
+                    if on {
+                        denied = !(await Notice.ask())
+                        if denied { noticeOn = false }
                     }
                     await Notice.reschedule(context)
                 }
@@ -89,7 +89,7 @@ struct YenField: View {
         HStack {
             Text(title)
             Spacer()
-            TextField("0", value: $value, format: .number)
+            TextField("0", value: Binding(get: { value }, set: { value = min(max(0, $0), Money.limit) }), format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)

@@ -42,7 +42,7 @@ extension AdConsent {
         #if DEBUG
         Self.testUnit
         #else
-        isSandbox ? Self.testUnit : unit.rawValue
+        isFromStore ? unit.rawValue : Self.testUnit
         #endif
     }
 }

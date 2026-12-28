@@ -32,6 +32,8 @@ struct TodayScreen: View {
                         StatusBubble(status: .snacked, isOn: entry.status == .snacked) { choose(.snacked) }
                     }
 
+                    if let missed { MissedDayRow(day: missed) }
+
                     Text(message(for: entry.status))
                         .font(.callout)
                         .foregroundStyle(Palette.mute)
@@ -88,6 +90,9 @@ struct TodayScreen: View {
             }
         }
     }
+
+    /// きのうだけ書き忘れているとき、その日。はじめて使う人（それより前の記録がない）には出さない。
+    private var missed: Date? { Streak.missedYesterday(book.entries, today: now) }
 
     private func choose(_ status: SnackStatus) {
         let current = book.entry(for: key).status

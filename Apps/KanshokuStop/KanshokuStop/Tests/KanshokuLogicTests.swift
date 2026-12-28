@@ -134,3 +134,70 @@ struct WeightLineTests {
         #expect(WeightLine.points(entries, days: 90, today: day(12, 26), calendar: tokyo).count == 3)
     }
 }
+
+struct DayKeyTests {
+    private func calendar(_ id: Calendar.Identifier) -> Calendar {
+        var c = Calendar(identifier: id)
+        c.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        return c
+    }
+
+    @Test(arguments: [Calendar.Identifier.japanese, .buddhist, .gregorian])
+    func 端末の暦が何でも西暦のキーになる(id: Calendar.Identifier) throws {
+        let c = calendar(id)
+        #expect(DayKey.of(day(12, 26), calendar: c) == "20261226")
+        #expect(DayKey.of(try #require(DayKey.date("20261226", calendar: c)), calendar: tokyo) == "20261226")
+    }
+
+    @Test func 和暦と仏暦で書いた古いキーを直す() {
+        #expect(DayKey.repaired("00081226") == "20261226")
+        #expect(DayKey.repaired("25691226") == "20261226")
+        #expect(DayKey.repaired("20261226") == "20261226")
+    }
+
+    @Test func きのうだけ抜けていたら教える() {
+        let entries = book([(12, 24, .skipped)])
+        #expect(Streak.missedYesterday(entries, today: day(12, 26), calendar: tokyo).map { DayKey.of($0, calendar: tokyo) } == "20261225")
+        #expect(Streak.missedYesterday([:], today: day(12, 26), calendar: tokyo) == nil)
+        #expect(Streak.missedYesterday(book([(12, 24, .skipped), (12, 25, .snacked)]), today: day(12, 26), calendar: tokyo) == nil)
+    }
+}
+
+@MainActor
+struct SnackBookFileTests {
+    private func place() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "snack-\(UUID())")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appending(path: "snack-book.json")
+    }
+
+    @Test func 和暦の端末で書いた記録も引き継ぐ() throws {
+        let url = try place()
+        try JSONEncoder().encode(["00081224": DayEntry(status: .skipped), "20261225": DayEntry(status: .snacked)]).write(to: url)
+        let book = SnackBook(fileURL: url)
+        #expect(book.entries.keys.sorted() == ["20261224", "20261225"])
+    }
+
+    @Test func 読めないあいだは上書きしない() throws {
+        let url = try place()
+        try JSONEncoder().encode(["20261224": DayEntry(status: .skipped)]).write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)
+        let book = SnackBook(fileURL: url)
+        #expect(book.isWaitingForFile)
+        book.setStatus(.snacked, for: "20261225")
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        book.retryIfNeeded()
+        #expect(book.entries.count == 2)
+        #expect(SnackBook(fileURL: url).entries == book.entries)
+    }
+
+    @Test func こわれたファイルは別名で残す() throws {
+        let url = try place()
+        try Data("{こわれた".utf8).write(to: url)
+        let book = SnackBook(fileURL: url)
+        book.setStatus(.skipped, for: "20261225")
+        let aside = url.deletingPathExtension().appendingPathExtension("broken.json")
+        #expect(try Data(contentsOf: aside) == Data("{こわれた".utf8))
+        #expect(SnackBook(fileURL: url).entries.count == 1)
+    }
+}

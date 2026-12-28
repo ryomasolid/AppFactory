@@ -23,9 +23,9 @@ final class AdPermission {
     }
 
     private(set) var phase: Phase = Launch.hideAds ? .off : .idle
-    /// TestFlight（サンドボックス）で動いているとき。本番の広告は配信制限などで届かないことがあり、
-    /// 自分の端末で本番の広告を出すのも避けたいので、Google のテスト広告を出す。
-    private(set) var usesTestAds = false
+    /// Google のテスト広告を出すか。App Store から入れた版だと確かめられたときだけ本番にする
+    /// （TestFlight・審査・判定できないときに本番の広告を出すと、無効なトラフィックになるおそれがある）。
+    private(set) var usesTestAds = true
 
     /// 1回だけ進める。2回目以降の呼び出しは何もしない。
     func begin() async {
@@ -47,7 +47,7 @@ final class AdPermission {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if case .verified(let transaction)? = try? await AppTransaction.shared {
-            usesTestAds = transaction.environment == .sandbox
+            usesTestAds = transaction.environment != .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         phase = .ready

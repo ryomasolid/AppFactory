@@ -37,14 +37,20 @@ enum EveningBell {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    /// 置き直しの順番。途中で次の置き直しが始まったら、古いほうは続きを置かない（記録ずみの日が残らないように）。
+    @MainActor private static var turn = 0
+
     @MainActor
     static func reset(for book: SnackBook, defaults: UserDefaults = .standard) async {
-        guard !Sample.isOn else { return }
+        guard !Sample.isOn, !book.isWaitingForFile else { return }
+        turn += 1
+        let mine = turn
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         guard defaults.bool(forKey: onKey) else { return }
         let minute = defaults.object(forKey: minuteKey) as? Int ?? defaultMinute
         for ring in rings(entries: book.entries, minute: minute, now: .now) {
+            guard mine == turn else { return }
             let content = UNMutableNotificationContent()
             content.title = "きょう、間食した？"
             content.body = ring.text

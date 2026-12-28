@@ -13,6 +13,7 @@ struct DaySheet: View {
     @State private var draft = DayEntry()
     @State private var loaded = false
     @FocusState private var focused: Bool
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         NavigationStack {
@@ -64,9 +65,14 @@ struct DaySheet: View {
             draft = book.entry(for: target.key)
             loaded = true
         }
-        .onDisappear {
-            book.set(draft, for: target.key)
-        }
+        .onDisappear(perform: store)
+        // 書いている途中でアプリを離れても消えないように。
+        .onChange(of: phase) { _, new in if new != .active { store() } }
+    }
+
+    private func store() {
+        guard loaded, book.entry(for: target.key) != draft else { return }
+        book.set(draft, for: target.key)
     }
 
     private var title: String {

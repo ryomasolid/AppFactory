@@ -6,17 +6,34 @@ import Foundation
 //
 // どの項目も欠けていたり null だったりする前提で読む（古い版のデータも混ざるため）。
 
-/// 日付だけの値（"yyyy-MM-dd"）と Date の相互変換。常にその端末のカレンダー・タイムゾーンで扱う。
+/// 日付だけの値（"yyyy-MM-dd"）と Date の相互変換。年は必ず西暦、タイムゾーンは端末のもの。
+/// （2.2.4 までは端末の暦で書いていたので、和暦の端末のバックアップは "0008-12-26" になり、
+/// 旧版やほかの端末の "2026-…" は令和2026年と読まれていた）
 enum DayFormat {
+    private static func western(_ calendar: Calendar) -> Calendar {
+        var fixed = Calendar(identifier: .gregorian)
+        fixed.timeZone = calendar.timeZone
+        return fixed
+    }
+
+    /// 和暦（令和）・仏暦の年で書かれた古いバックアップも読む。
+    private static func westernYear(_ year: Int) -> Int {
+        switch year {
+        case 1..<100: year + 2018
+        case 2400...: year - 543
+        default: year
+        }
+    }
+
     static func string(from date: Date, calendar: Calendar = .current) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        let c = western(calendar).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     static func date(from string: String, calendar: Calendar = .current) -> Date? {
         let parts = string.prefix(10).split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        return western(calendar).date(from: DateComponents(year: westernYear(parts[0]), month: parts[1], day: parts[2]))
     }
 }
 

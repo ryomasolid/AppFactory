@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var audio = AudioManager()
     @State private var ads = RewardAds()
     @State private var bannerAllowed = false
+    @Environment(\.scenePhase) private var phase
 
     /// バナーは 冒険のあいだだけ。タイトル・名前を決める画面・エンディングには 出さない。
     private var showsBanner: Bool {
@@ -48,6 +49,11 @@ struct ContentView: View {
         .onOpenURL { url in game.open(url) }
         .onAppear {
             game.playSound = { [audio] cue in audio.play(cue) }
+            game.autosaves = true
+        }
+        // うらに まわった あと iOS に 止められても つづきから 遊べるように。
+        .onChange(of: phase) { _, new in
+            if new != .active { game.autosave() }
         }
         // 広告を流しているあいだは BGM を止める（広告の音と重ねない）。
         .onChange(of: game.soundEnabled, initial: true) { _, enabled in

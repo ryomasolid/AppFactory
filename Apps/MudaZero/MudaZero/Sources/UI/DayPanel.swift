@@ -12,6 +12,7 @@ struct DayPanel: View {
 
     @Environment(\.modelContext) private var context
     @State private var adding = false
+    @State private var fixing: Spend?
     @State private var cheer = 0
     @Environment(\.requestReview) private var requestReview
     /// さいごに評価をお願いしたときの連続日数（0 = まだ）。
@@ -28,6 +29,7 @@ struct DayPanel: View {
         }
         .sensoryFeedback(.success, trigger: cheer)
         .sheet(isPresented: $adding) { SpendSheet(day: day) }
+        .sheet(item: $fixing) { SpendSheet(day: day, fixing: $0) }
     }
 
     // MARK: 結果
@@ -119,6 +121,7 @@ struct DayPanel: View {
                         .font(.body.weight(.semibold).monospacedDigit())
                         .foregroundStyle(s.isWant ? Hue.salmon : Hue.ink)
                     Menu {
+                        Button("直す", systemImage: "pencil") { fixing = s }
                         Button("消す", systemImage: "trash", role: .destructive) { remove(s) }
                     } label: {
                         Image(systemName: "ellipsis")

@@ -263,6 +263,8 @@ final class GameState {
         quizDecks = [:]
         lastTown = World.startMap
         interiorReturn = nil
+        // 前の 冒険の きろくが あるうちは、自分で セーブするまで 上書きしない。
+        ownsSave = !hasSave
         enterField()
         say([
             "まおうが この国の 地方の 守護神を",
@@ -304,6 +306,7 @@ final class GameState {
             (mapID, position) = World.revivePoint(in: region)
         }
         facing = .down
+        ownsSave = true
         enterField()
     }
 
@@ -440,6 +443,7 @@ final class GameState {
             if from.isField, let town = mapID.townInfo {
                 showBanner(town.banner)
             }
+            autosave()
             return
         }
         guard let table = map.encounterTable(at: position), !table.isEmpty else { return }
@@ -490,6 +494,7 @@ final class GameState {
         hideBanner()
         await openCurtain()
         showBanner(destination.banner)
+        autosave()
     }
 
     /// 駅から おりずに 引きかえす（いまの 県に いる）。
@@ -869,6 +874,24 @@ final class GameState {
             seenEnemies: seenEnemies, learnedQuizzes: learnedQuizzes, quizStreak: quizStreak
         ))
         hasSave = true
+        ownsSave = true
+    }
+
+    /// じどうで きろくするか。アプリの 画面が 立てる（テストでは 端末の セーブに さわらないように 立てない）。
+    @ObservationIgnored var autosaves = false
+    /// 端末の セーブが いまの 冒険の ものか。「はじめから」を ためしただけで 前の きろくを 消さないため。
+    @ObservationIgnored private(set) var ownsSave = false
+
+    /// いま じどうで きろくしてよいか。会話の 途中は、ごほうびと 物語の 印が そろっていないので 待つ。
+    var canAutosave: Bool {
+        autosaves && ownsSave && screen == .field && battle == nil && pages.isEmpty && exam == nil
+            && !isWalking && !isTransitioning
+    }
+
+    /// 地図を うつったとき・戦いの あと・アプリを はなれるときに きろくする。
+    /// 宿屋と メニューだけだと、うらで アプリが 終わったときに 進みが ごっそり 消えた。
+    func autosave() {
+        if canAutosave { save() }
     }
 
     /// 宿屋で眠る。画面をまっくらにして、ジングルのあいだ寝かせてから朝にする。
@@ -1123,7 +1146,8 @@ final class GameState {
     }
 
     func finishBattle() async {
-        guard let session = battle, let end = session.end else { return }
+        // 全滅の 暗転の あいだに もういちど タップされても、2回 すすめない。
+        guard let session = battle, let end = session.end, !isTransitioning else { return }
         hero = session.battle.hero
         stepsSinceBattle = 0
         if case .won = end {
@@ -1142,12 +1166,16 @@ final class GameState {
             } else {
                 screen = .field
                 if let kind {
-                    say(Story.bossDefeated(kind)) { [weak self] in self?.askForReviewIfFitting(after: kind) }
+                    say(Story.bossDefeated(kind)) { [weak self] in
+                        self?.autosave()
+                        self?.askForReviewIfFitting(after: kind)
+                    }
                 }
             }
         case .won, .fled:
             battle = nil
             screen = .field
+            autosave()
         case .lost:
             // 気を失って村で目を覚ますので、暗転をはさむ。
             await drawCurtain()
@@ -1159,6 +1187,7 @@ final class GameState {
             enterField()
             await openCurtain()
             say(["\(hero.name)は 村の いりぐちで めを さました。", "もっていた ゴールドが はんぶんに なった……"]) { [weak self] in
+                self?.autosave()
                 // 広告で 取りもどせるときだけ 聞く。
                 guard let self, lost > 0, rewardAdReady else { return }
                 lostGold = lost

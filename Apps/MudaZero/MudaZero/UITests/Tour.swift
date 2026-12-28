@@ -56,6 +56,16 @@ final class Tour: XCTestCase {
         app.navigationBars.buttons["保存"].tap()
         wait(2)
 
+        // 金額を直す
+        app.buttons["380円の記録の操作"].tap()
+        app.buttons["直す"].tap()
+        XCTAssertTrue(app.navigationBars["記録を直す"].waitForExistence(timeout: 5))
+        amount.tap()
+        amount.typeText(XCUIKeyboardKey.delete.rawValue + "5")
+        app.navigationBars.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["ついつい 385円"].waitForExistence(timeout: 5))
+        wait(1)
+
         app.tabBars.buttons["カレンダー"].tap()
         wait(3)
 

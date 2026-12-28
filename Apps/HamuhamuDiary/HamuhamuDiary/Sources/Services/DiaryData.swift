@@ -5,29 +5,52 @@ import SwiftData
 enum BackupMerge {
     struct RecordPlan: Equatable {
         var adds: [RecordDTO] = []
-        /// 既存の記録（日付が同じもの）を置き換える記録。
+        /// 既存の記録を置き換える記録。
         var updates: [RecordDTO] = []
         var skipped = 0
+        /// 置き換えで消す手元の記録（id）。`updates` の記録の id ごと。
+        var replaced: [String: Set<String>] = [:]
     }
 
     /// 記録は**日付**で突き合わせる。同じ日があれば updatedAt が新しいほうを残す。
+    ///
+    /// ただし同じ日に2件書いた日記もあるので、次のときは1件にしぼらない（2.2.4 までは機種変更で片方が消えた）。
+    /// - 手元にその日の記録がない → ファイルの記録を全部入れる
+    /// - 手元とファイルに同じ id の記録がある（同じ日記のバックアップ）→ id どうしで比べ、手元にないものは足す
     static func records(existing: [RecordDTO], incoming: [RecordDTO]) -> RecordPlan {
-        var latest: [String: Date] = [:]
-        for record in existing {
-            let updated = Timestamp.date(from: record.updatedAt) ?? .distantPast
-            latest[record.date] = max(latest[record.date] ?? .distantPast, updated)
-        }
+        func stamp(_ record: RecordDTO) -> Date { Timestamp.date(from: record.updatedAt) ?? .distantPast }
+        // 書き方のちがう日付（和暦の年など）もそろえてから比べる。
+        func day(_ record: RecordDTO) -> String { DayFormat.date(from: record.date).map { DayFormat.string(from: $0) } ?? record.date }
+        let local = Dictionary(grouping: existing, by: day)
         var plan = RecordPlan()
-        // 同じファイルの中で同じ日が重なっていても、新しいほう1件だけを採る。
-        let newestIncoming = Dictionary(grouping: incoming, by: \.date).compactMap { _, group in
-            group.max { (Timestamp.date(from: $0.updatedAt) ?? .distantPast) < (Timestamp.date(from: $1.updatedAt) ?? .distantPast) }
-        }
-        for record in newestIncoming.sorted(by: { $0.date < $1.date }) {
-            let updated = Timestamp.date(from: record.updatedAt) ?? .distantPast
-            if let local = latest[record.date] {
-                if updated > local { plan.updates.append(record) } else { plan.skipped += 1 }
-            } else {
-                plan.adds.append(record)
+
+        for (date, group) in Dictionary(grouping: incoming, by: day).sorted(by: { $0.key < $1.key }) {
+            // 同じ id が重なっていたら新しいほうだけ。
+            let candidates = Dictionary(grouping: group, by: \.id).compactMap { _, same in same.max { stamp($0) < stamp($1) } }
+                .sorted { (stamp($0), $0.id) < (stamp($1), $1.id) }
+            guard let mine = local[date] else {
+                plan.adds += candidates
+                continue
+            }
+            let mineByID = Dictionary(mine.map { ($0.id, $0) }, uniquingKeysWith: { a, b in stamp(a) < stamp(b) ? b : a })
+            if candidates.contains(where: { mineByID[$0.id] != nil }) {
+                for record in candidates {
+                    guard let old = mineByID[record.id] else { plan.adds.append(record); continue }
+                    if stamp(record) > stamp(old) {
+                        plan.updates.append(record)
+                        plan.replaced[record.id] = [old.id]
+                    } else {
+                        plan.skipped += 1
+                    }
+                }
+            } else if let newest = candidates.last {
+                // 家族の端末など、別々に書いた日記。新しいほうを残す。
+                if stamp(newest) > (mine.map(stamp).max() ?? .distantPast) {
+                    plan.updates.append(newest)
+                    plan.replaced[newest.id] = Set(mine.map(\.id))
+                } else {
+                    plan.skipped += 1
+                }
             }
         }
         return plan
@@ -153,10 +176,9 @@ enum DiaryData {
         // 置き換える日の写真。受け取った記録に写真が無ければ、手元の写真を残す。
         var keptPhotos: [String: String] = [:]
         for dto in plan.updates {
-            let day = dto.date
-            for old in records where DayFormat.string(from: old.date) == day {
+            for old in records where plan.replaced[dto.id]?.contains(old.key) == true {
                 if let path = old.photoPath {
-                    if dto.photoData == nil { keptPhotos[day] = path } else { PhotoStore.delete(path) }
+                    if dto.photoData == nil { keptPhotos[dto.id] = path } else { PhotoStore.delete(path) }
                 }
                 context.delete(old)
             }
@@ -164,7 +186,7 @@ enum DiaryData {
         for dto in plan.adds + plan.updates {
             var restored = dto
             restored.photoUri = dto.photoData.flatMap { PhotoStore.saveRestored(base64: $0, key: dto.id) }
-                ?? keptPhotos[dto.date]
+                ?? keptPhotos[dto.id]
             if let model = makeRecord(restored) { context.insert(model) }
         }
 

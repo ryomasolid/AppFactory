@@ -23,6 +23,16 @@ enum Streak {
         return count
     }
 
+    /// きのうが未記録で、おとといまで記録が続いていれば、きのうの日付。
+    static func missedYesterday(_ entries: [String: DayEntry], today: Date, calendar: Calendar = .current) -> Date? {
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+              let before = calendar.date(byAdding: .day, value: -2, to: today),
+              entries[DayKey.of(yesterday, calendar: calendar)]?.status ?? .none == .none,
+              entries[DayKey.of(before, calendar: calendar)]?.status ?? .none != .none
+        else { return nil }
+        return yesterday
+    }
+
     /// 最長の連続記録（今日より先の日付は数えない）。
     static func best(_ entries: [String: DayEntry], today: Date, calendar: Calendar = .current) -> Int {
         let todayKey = DayKey.of(today, calendar: calendar)
