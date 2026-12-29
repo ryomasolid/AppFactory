@@ -144,3 +144,13 @@ Alerts and amounts are general guidelines. If your rabbit seems unwell, please s
 | 牧草 | 20 | | 爪切り | 46 |
 
 **効果を見る:** 公開の4週間後に同じ語で順位を測る。
+
+## 1.0.2 (3) の「新機能」（2026-12-29・広告の判定だけの修正。名前・副題・キーワード・スクショは測定のため変えない）
+
+App Store から入れた版だと確かめられないときは、本番ではなく Google のテスト広告を出すようにした。
+
+```
+・広告の表示まわりを見直しました。使い方と記録はそのままです
+```
+
+英語: `- Improved how ads are loaded. Features and your data stay the same.`

@@ -12,7 +12,8 @@ final class AdsReady {
     enum Step { case notYet, running, done, skipped }
 
     private(set) var step: Step = AdsReady.quiet ? .skipped : .notYet
-    private(set) var testFlight = false
+    /// App Store から入れた版と分かるまでは false。分からないままならテスト用の広告になる。
+    private(set) var liveAllowed = false
 
     /// `-noAds`（テスト・録画）と `-demo`（スクショ）では広告を出さない。
     static var quiet: Bool {
@@ -41,18 +42,18 @@ final class AdsReady {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if let verified = try? await AppTransaction.shared, case .verified(let t) = verified {
-            testFlight = t.environment == .sandbox
+            liveAllowed = t.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         step = .done
     }
 
-    /// Debug と TestFlight は Google のテスト用ユニット。
+    /// 自分の広告は App Store 版だけ。Debug・TestFlight・審査・判定できないときは Google のテスト用ユニット。
     var unit: String {
         #if DEBUG
         return Self.googleSample
         #else
-        return testFlight ? Self.googleSample : Self.mine
+        return liveAllowed ? Self.mine : Self.googleSample
         #endif
     }
 

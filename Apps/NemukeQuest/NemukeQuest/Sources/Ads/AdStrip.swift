@@ -35,7 +35,7 @@ extension AdConsent {
         #if DEBUG
         Self.testUnit
         #else
-        isSandbox ? Self.testUnit : Self.bannerUnit
+        installedFromStore ? Self.bannerUnit : Self.testUnit
         #endif
     }
 }

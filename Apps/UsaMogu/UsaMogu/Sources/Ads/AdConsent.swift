@@ -12,7 +12,8 @@ final class AdConsent {
     enum State { case idle, running, live, disabled }
 
     private(set) var state: State
-    private var isSandbox = false
+    /// 本番の広告にしてよいと確かめられたか（App Store の版のときだけ）。
+    private var mayShowReal = false
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -41,18 +42,18 @@ final class AdConsent {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if let result = try? await AppTransaction.shared, case .verified(let transaction) = result {
-            isSandbox = transaction.environment == .sandbox
+            mayShowReal = transaction.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         state = .live
     }
 
-    /// Debug・TestFlight では Google のテスト用バナーを出す。
+    /// Debug・TestFlight・審査や、確かめられなかったときは Google のテスト用バナーを出す。
     var bannerUnit: String {
         #if DEBUG
         return Self.googleTestBanner
         #else
-        return isSandbox ? Self.googleTestBanner : Self.productionBanner
+        return mayShowReal ? Self.productionBanner : Self.googleTestBanner
         #endif
     }
 

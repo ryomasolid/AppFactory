@@ -30,9 +30,9 @@ final class AdGate {
 
     private(set) var door: Door = AdGate.isSealedByLaunch ? .sealed : .shut
 
-    /// TestFlight（sandbox）で動いているか。本番の広告は配信制限で届かないことがあり、
-    /// 自分の端末で本番の広告を踏むのも避けたいので、sandbox では Google のテスト用ユニットを使う。
-    private(set) var sandboxed = false
+    /// App Store の版だと確かめられたか。TestFlight や審査では本番の広告が配信制限で届かないことがあり、
+    /// 自分の端末で本番の広告を踏むのも避けたいので、確かめられないときも Google のテスト用ユニットを使う。
+    private(set) var confirmedStore = false
 
     /// 1回だけ進める。2回目以降は何もしない。
     func open() async {
@@ -55,7 +55,7 @@ final class AdGate {
         }
 
         if case .verified(let transaction)? = try? await AppTransaction.shared {
-            sandboxed = transaction.environment == .sandbox
+            confirmedStore = transaction.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         door = .open

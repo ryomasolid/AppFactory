@@ -1,7 +1,7 @@
 import ProjectDescription
 
-let marketingVersion = "1.0.3"
-let buildNumber = "4"
+let marketingVersion = "1.0.4"
+let buildNumber = "5"
 
 /// SKAdNetwork（AdMob が案内しているもの）。広告の効果を測るのに使う。
 let skanIDs = [

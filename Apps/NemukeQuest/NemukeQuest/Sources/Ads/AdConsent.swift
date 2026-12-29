@@ -20,8 +20,8 @@ final class AdConsent {
     }
 
     private(set) var phase: Phase = AdConsent.silencedByLaunch ? .off : .idle
-    /// TestFlight など sandbox で動いているか。そのときはテスト広告を使う。
-    private(set) var isSandbox = false
+    /// App Store から入れたと確かめられたか。false のあいだ（TestFlight・審査・確認できないとき）はバナーも動画もテスト広告。
+    private(set) var installedFromStore = false
 
     func begin() async {
         guard phase == .idle else { return }
@@ -48,7 +48,7 @@ final class AdConsent {
         }
 
         if let result = try? await AppTransaction.shared, case .verified(let transaction) = result {
-            isSandbox = transaction.environment == .sandbox
+            installedFromStore = transaction.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         phase = .ready

@@ -18,8 +18,8 @@ final class AdGate {
     }
 
     private(set) var state: State = AdGate.mutedByArguments ? .closed : .waiting
-    /// TestFlight（sandbox）ではテスト広告にする。
-    private(set) var inSandbox = false
+    /// ストアで配った版か。分からないうちは「ちがう」とみなしてサンプルの広告にする。
+    private(set) var isPublicRelease = false
 
     func prepare() async {
         guard state == .waiting else { return }
@@ -44,7 +44,7 @@ final class AdGate {
         }
 
         if case .verified(let transaction)? = try? await AppTransaction.shared {
-            inSandbox = transaction.environment == .sandbox
+            isPublicRelease = transaction.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         state = .open
@@ -54,7 +54,7 @@ final class AdGate {
         #if DEBUG
         Self.sampleBanner
         #else
-        inSandbox ? Self.sampleBanner : Self.liveBanner
+        isPublicRelease ? Self.liveBanner : Self.sampleBanner
         #endif
     }
 

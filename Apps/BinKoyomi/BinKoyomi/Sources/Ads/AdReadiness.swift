@@ -12,7 +12,8 @@ final class AdReadiness {
     enum Status { case notYet, working, ready, blocked }
 
     private(set) var status: Status
-    private var testFlight = false
+    /// 購入記録が App Store のものだったか。取れなければ false のまま＝テスト用。
+    private var boughtInStore = false
 
     init() {
         let a = ProcessInfo.processInfo.arguments
@@ -38,17 +39,17 @@ final class AdReadiness {
             try? await Task.sleep(for: .seconds(1))
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
-        if case .verified(let t)? = try? await AppTransaction.shared { testFlight = t.environment == .sandbox }
+        if case .verified(let t)? = try? await AppTransaction.shared { boughtInStore = t.environment == .production }
         _ = await GADMobileAds.sharedInstance().start()
         status = .ready
     }
 
-    /// Debug と TestFlight では Google のテスト用ユニット。
+    /// 本物は App Store 版だけ。ほかは Google のテスト用ユニット。
     var unit: String {
         #if DEBUG
         return Self.sampleUnit
         #else
-        return testFlight ? Self.sampleUnit : Self.realUnit
+        return boughtInStore ? Self.realUnit : Self.sampleUnit
         #endif
     }
 

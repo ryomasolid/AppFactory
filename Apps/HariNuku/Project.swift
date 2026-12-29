@@ -1,7 +1,7 @@
 import ProjectDescription
 
-let shortVersion = "1.1"
-let build = "2"
+let shortVersion = "1.1.1"
+let build = "3"
 
 /// Google の案内にある SKAdNetwork の ID（AdMob 用）。
 let adNetworks = [

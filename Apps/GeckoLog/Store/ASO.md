@@ -180,3 +180,13 @@ To see sample data quickly: add a gecko from the + button on the Cage tab, then 
 | 爬虫類 | 121 (176) | | | |
 
 **効果を見る:** 公開の4週間後（12月中旬）に同じ語で測り直す。
+
+## 1.3.1 (7) の「新機能」（2026-12-29・広告の判定だけの修正。名前・副題・キーワード・スクショは測定のため変えない）
+
+App Store から入れた版だと確かめられないときは、本番ではなく Google のテスト広告を出すようにした。
+
+```
+・広告の表示まわりを見直しました。使い方と記録はそのままです
+```
+
+英語: `- Improved how ads are loaded. Features and your data stay the same.`

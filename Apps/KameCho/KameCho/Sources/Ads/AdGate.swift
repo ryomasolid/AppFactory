@@ -12,7 +12,8 @@ final class AdGate {
     enum Phase { case waiting, asking, ready, off }
 
     private(set) var phase: Phase
-    private var sandbox = false
+    /// ストア版だと確認できたか。確認できないあいだは本番の広告を出さない。
+    private var storeCopy = false
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -41,18 +42,18 @@ final class AdGate {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if case .verified(let tx)? = try? await AppTransaction.shared {
-            sandbox = tx.environment == .sandbox
+            storeCopy = tx.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         phase = .ready
     }
 
-    /// Debug と TestFlight は Google のテスト用ユニットを使う。
+    /// Debug・TestFlight・審査と、判定できないときは Google のテスト用ユニットを使う。
     var unitID: String {
         #if DEBUG
         Self.testUnit
         #else
-        sandbox ? Self.testUnit : Self.liveUnit
+        storeCopy ? Self.liveUnit : Self.testUnit
         #endif
     }
 

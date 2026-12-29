@@ -12,7 +12,8 @@ final class AdSwitch {
     enum Mode { case pending, preparing, on, off }
 
     private(set) var mode: Mode
-    private var fromTestFlight = false
+    /// App Store 版の確認がとれたか。とれるまではテスト用のバナーにしておく。
+    private var verifiedStore = false
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -39,18 +40,18 @@ final class AdSwitch {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if let r = try? await AppTransaction.shared, case .verified(let tx) = r {
-            fromTestFlight = tx.environment == .sandbox
+            verifiedStore = tx.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         mode = .on
     }
 
-    /// Debug と TestFlight はテスト用のバナー。
+    /// Debug・TestFlight・審査・確認がとれないときはテスト用のバナー。
     var bannerID: String {
         #if DEBUG
         return Self.demoBanner
         #else
-        return fromTestFlight ? Self.demoBanner : Self.liveBanner
+        return verifiedStore ? Self.liveBanner : Self.demoBanner
         #endif
     }
 

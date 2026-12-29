@@ -29,7 +29,7 @@ final class RewardedBonus: NSObject {
         #if DEBUG
         unitID = Self.testUnit
         #else
-        unitID = consent.isSandbox ? Self.testUnit : Self.rewardedUnit
+        unitID = consent.installedFromStore ? Self.rewardedUnit : Self.testUnit
         #endif
         await load()
     }

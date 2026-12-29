@@ -39,7 +39,7 @@ struct BannerShelf: View {
         #if DEBUG
         Self.sampleUnit
         #else
-        gate.sandboxed ? Self.sampleUnit : Self.liveUnit
+        gate.confirmedStore ? Self.liveUnit : Self.sampleUnit
         #endif
     }
 

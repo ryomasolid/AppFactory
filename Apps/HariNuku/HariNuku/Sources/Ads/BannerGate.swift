@@ -12,7 +12,8 @@ final class BannerGate {
     enum Phase { case idle, working, ready, closed }
 
     private(set) var phase: Phase
-    private var sandbox = false
+    /// App Store で配られた版か。はっきりしないときはサンプルの広告のまま。
+    private var distributed = false
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         // テスト・録画（-noAds）とスクショの見本（-sample）では出さない。
@@ -40,18 +41,18 @@ final class BannerGate {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
         if case .verified(let t)? = try? await AppTransaction.shared {
-            sandbox = t.environment == .sandbox
+            distributed = t.environment == .production
         }
         _ = await GADMobileAds.sharedInstance().start()
         phase = .ready
     }
 
-    /// Debug と TestFlight は Google のテスト用ユニットを使う。
+    /// App Store 版のほかは Google のテスト用ユニットを使う。
     var unitID: String {
         #if DEBUG
         Self.sampleUnit
         #else
-        sandbox ? Self.sampleUnit : Self.productionUnit
+        distributed ? Self.productionUnit : Self.sampleUnit
         #endif
     }
 
